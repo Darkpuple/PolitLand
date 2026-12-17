@@ -80,6 +80,7 @@ let showBorders=true,showObjects=true,showBaseTiles=true,placeSearchTimer=null,p
 function syncMapLayers(){
  if(geoLayer){if(showBorders&&!baseMode){if(!map.hasLayer(geoLayer))geoLayer.addTo(map)}else if(map.hasLayer(geoLayer))map.removeLayer(geoLayer)}
  if(drawnItems){if(showObjects&&!baseMode){if(!map.hasLayer(drawnItems))drawnItems.addTo(map)}else if(map.hasLayer(drawnItems))map.removeLayer(drawnItems)}
+ if(editableItems){if(showObjects&&!baseMode&&canEdit&&currentUser){if(!map.hasLayer(editableItems))editableItems.addTo(map)}else if(map.hasLayer(editableItems))map.removeLayer(editableItems)}
  if(showBaseTiles){if(!map.hasLayer(baseTiles))baseTiles.addTo(map)}else if(map.hasLayer(baseTiles))map.removeLayer(baseTiles);
  $('toggleBorders')?.classList.toggle('active',showBorders);$('toggleObjects')?.classList.toggle('active',showObjects);$('toggleBaseTiles')?.classList.toggle('active',showBaseTiles);
 }
