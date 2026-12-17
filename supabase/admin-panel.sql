@@ -75,7 +75,7 @@ begin
     target := coalesce(after_row->>'id', before_row->>'id');
     if tg_op = 'UPDATE' and before_row->>'role' is not distinct from after_row->>'role'
        and before_row->>'username' is not distinct from after_row->>'username' then
-      return coalesce(new, old);
+      return new;
     end if;
     summary := 'Изменение профиля: ' || coalesce(after_row->>'username', before_row->>'username', target);
   elsif tg_table_name = 'country_edits' then
@@ -94,7 +94,7 @@ begin
     jsonb_build_object('summary', summary, 'before', before_row, 'after', after_row)
   );
 
-  return coalesce(new, old);
+  if tg_op = 'DELETE' then return old; else return new; end if;
 end;
 $$;
 
