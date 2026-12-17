@@ -97,7 +97,14 @@ function mergeCountryTerritory(countryFeature,territoryFeature,allowLongDistance
    addGeometry(base.geometry);addGeometry(extension.geometry);
    return turf.multiPolygon(polygons,{...base.properties,...extension.properties});
   }
-  const bridgeWidth=Math.max(best.distance/2+0.05,0.1);const bridge=turf.buffer(turf.lineString([best.a,best.b]),bridgeWidth,{units:'kilometers',steps:8});
+  const bridgeRadius=Math.max(best.distance*1.15,0.5);
+  const nearby=[turf.point(best.a),turf.point(best.b)];
+  for(const coord of [...coordsOf(base.geometry),...coordsOf(extension.geometry)]){
+   const p=turf.point(coord);
+   if(Math.min(turf.distance(p,turf.point(best.a),{units:'kilometers'}),turf.distance(p,turf.point(best.b),{units:'kilometers'}))<=bridgeRadius)nearby.push(p);
+  }
+  let bridge=nearby.length>=3?turf.convex(turf.featureCollection(nearby)):null;
+  if(!bridge){const bridgeWidth=Math.max(best.distance/2+0.05,0.1);bridge=turf.buffer(turf.lineString([best.a,best.b]),bridgeWidth,{units:'kilometers',steps:8})}
   return turf.union(turf.featureCollection([base,extension,bridge]));
  }catch(err){console.error('Не удалось объединить границы страны:',err);return null}
 }
