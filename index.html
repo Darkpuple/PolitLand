@@ -49,7 +49,7 @@ h2{font-size:12px;letter-spacing:1.3px;color:#b9c9df}
 'use strict';
 const SUPABASE_URL='https://bmbseubpkyhryeidarts.supabase.co';
 const SUPABASE_KEY='sb_publishable_AaE67PI0DKl19QZk3iOjoA_3cvN7dBH';
-const DATA_URL='./countries-simplified.geojson';
+const DATA_URL='./assets/geodata/world/countries.geojson';
 const $=id=>document.getElementById(id);
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
 const map=L.map('map',{worldCopyJump:true,minZoom:2,preferCanvas:true,attributionControl:true,renderer:L.canvas({padding:0.5})}).setView([22,0],2);
