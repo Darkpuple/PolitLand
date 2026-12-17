@@ -151,16 +151,43 @@ $('signIn').onclick=async()=>{if(authBusy)return;const email=$('authEmail').valu
 $('status').textContent='Загружаем карту…';
 fetch(DATA_URL,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{if(!data||!Array.isArray(data.features)||!data.features.length)throw Error('Файл геоданных пустой или имеет неверный формат');features=data.features;renderCountrySelect();renderMap();$('status').textContent='Карта загружена · стран: '+features.length;$('playerStatus').textContent='Карта загружена · '+features.length+' государств; выбери страну на карте или через поиск.';requestAnimationFrame(()=>map.invalidateSize({pan:false}))}).catch(err=>{$('status').textContent='Ошибка загрузки геоданных: '+err.message;$('playerStatus').textContent='Не удалось загрузить карту: '+err.message;console.error('PolitLand GeoJSON:',err)});
 
-let sharedReloadTimer=null;
-function queueSharedReload(){
- if(sharedReloadTimer)clearTimeout(sharedReloadTimer);
- sharedReloadTimer=setTimeout(()=>{sharedReloadTimer=null;loadSharedData()},900);
+async function reloadCountryEditsRealtime(){
+ const {data:rows,error}=await sb.from('country_edits').select('*');
+ if(error){console.warn('Realtime country_edits:',error.message);return}
+ edits={};(rows||[]).forEach(r=>edits[r.country_key]={owner:r.owner,color:r.color});
+ persistLocal();
+ if(geoLayer)geoLayer.setStyle(style);
+ buildList('countries',$('filter').value);
+ buildList('playerCountries',$('playerFilter').value);
+ $('count').textContent=Object.keys(edits).length+customAreas.length+' изменений';
+}
+async function reloadCustomAreasRealtime(){
+ const {data:areas,error}=await sb.from('custom_areas').select('*');
+ if(error){console.warn('Realtime custom_areas:',error.message);return}
+ customAreas=(areas||[]).map(r=>({...r.geojson,properties:{...(r.geojson?.properties||{}),owner:r.owner,color:r.color,created_by:r.created_by}}));
+ invalidateMapGeometry();persistLocal();if(features.length)renderMap();
+}
+const realtimeTimers={};
+function queueRealtimeReload(kind){
+ if(realtimeTimers[kind])clearTimeout(realtimeTimers[kind]);
+ realtimeTimers[kind]=setTimeout(()=>{
+  delete realtimeTimers[kind];
+  if(kind==='country_edits')reloadCountryEditsRealtime();
+  else if(kind==='custom_areas')reloadCustomAreasRealtime();
+  else if(kind==='state_leaders')loadLeaders();
+ },700);
 }
 sb.channel('politland-live-sync')
- .on('postgres_changes',{event:'*',schema:'public',table:'country_edits'},queueSharedReload)
- .on('postgres_changes',{event:'*',schema:'public',table:'custom_areas'},queueSharedReload)
- .on('postgres_changes',{event:'*',schema:'public',table:'state_leaders'},queueSharedReload)
- .subscribe();
+ .on('postgres_changes',{event:'*',schema:'public',table:'country_edits'},()=>queueRealtimeReload('country_edits'))
+ .on('postgres_changes',{event:'*',schema:'public',table:'custom_areas'},()=>queueRealtimeReload('custom_areas'))
+ .on('postgres_changes',{event:'*',schema:'public',table:'state_leaders'},()=>queueRealtimeReload('state_leaders'))
+ .subscribe((status,error)=>{
+  if(status==='SUBSCRIBED')console.info('PolitLand Realtime: connected');
+  else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')console.warn('PolitLand Realtime:',status,error||'');
+ });
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)loadSharedData();
+});
 sb.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;setTimeout(refreshAuth,0)});setAuthMode('login');refreshAuth();
 })();
 </script></body></html>
