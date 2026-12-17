@@ -107,10 +107,14 @@ function displayCountryFeatures(){
  if(displayCache)return displayCache;
  expandedCountryKeys=new Set(customAreas.filter(a=>a.properties?.kind==='territory'&&a.properties?.country_key).map(a=>a.properties.country_key));
  displayCache=features.map(f=>{
-  const key=keyOf(f),territory=customAreas.find(a=>a.properties?.kind==='territory'&&a.properties?.country_key===key);
-  if(!territory)return f;
-  const merged=mergeCountryTerritory(f,territory,true);
-  return merged?{...f,geometry:merged.geometry}:f;
+  const key=keyOf(f),territories=customAreas.filter(a=>a.properties?.kind==='territory'&&a.properties?.country_key===key);
+  if(!territories.length)return f;
+  let combined={...f};
+  for(const territory of territories){
+   const merged=mergeCountryTerritory(combined,territory,true);
+   if(merged)combined={...combined,geometry:merged.geometry};
+  }
+  return combined;
  }).sort((a,b)=>Number(expandedCountryKeys.has(keyOf(a)))-Number(expandedCountryKeys.has(keyOf(b))));
  return displayCache;
 }
