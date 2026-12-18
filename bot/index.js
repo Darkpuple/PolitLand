@@ -182,9 +182,9 @@ client.on("messageCreate", async message => {
     } else if (command === "leadermap") {
       await showLeaders(message, args.join(" "));
     } else if (command === "syncmap") {
-      await message.reply("Синхронизация запущена…");
+      const progressMessage = await message.reply("Синхронизация запущена…");
       const result = await syncLeaders(message.guild);
-      await reply(message, syncReport(result));
+      await progressMessage.edit({ content: syncReport(result) });
     }
   } catch (error) {
     console.error("Command error:", error?.stack || error);
