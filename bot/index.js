@@ -171,21 +171,51 @@ for (const [countryKey, values] of Object.entries(EXTRA_ALIASES)) {
 
 const country = value => aliases.get(norm(value)) || null;
 
-// Ищет название страны в любой части ника, независимо от символа |.
+// Распознаёт флаги-эмодзи по двум региональным символам Unicode.
+const flagNames = {
+  ru: new Intl.DisplayNames(["ru"], { type: "region" }),
+  en: new Intl.DisplayNames(["en"], { type: "region" })
+};
+const countryFromFlag = code => {
+  for (const label of [flagNames.ru.of(code), flagNames.en.of(code)]) {
+    const found = aliases.get(norm(label));
+    if (found) return found;
+  }
+  return null;
+};
+
+// Ищет название страны и флаг в любой части ника, независимо от регистра и символа |.
 const countryInNickname = nickname => {
   const value = norm(nickname);
   if (!value) return null;
-  const matches = [];
+  const textMatches = [];
   for (const [alias, entry] of aliases) {
     if (!entry) continue;
-    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escaped = alias.replace(/[.*+?^\$\{\}()|[\]\\\\]/g, "\\$&");
     const pattern = new RegExp("(^|[^\\p{L}\\p{N}])" + escaped + "($|[^\\p{L}\\p{N}])", "u");
-    if (pattern.test(value)) matches.push({ entry, length: alias.length });
+    if (pattern.test(value)) textMatches.push({ entry, length: alias.length });
   }
-  if (!matches.length) return null;
-  const longest = Math.max(...matches.map(match => match.length));
-  const countries = new Map(matches.filter(match => match.length === longest).map(match => [match.entry.key, match.entry]));
-  return countries.size === 1 ? countries.values().next().value : null;
+  let textCountry = null;
+  if (textMatches.length) {
+    const longest = Math.max(...textMatches.map(match => match.length));
+    const countries = new Map(textMatches.filter(match => match.length === longest).map(match => [match.entry.key, match.entry]));
+    if (countries.size === 1) textCountry = countries.values().next().value;
+  }
+
+  const points = Array.from(String(nickname));
+  const flagCountries = new Map();
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i].codePointAt(0), b = points[i + 1].codePointAt(0);
+    if (a < 0x1F1E6 || a > 0x1F1FF || b < 0x1F1E6 || b > 0x1F1FF) continue;
+    const code = String.fromCharCode(a - 0x1F1E6 + 65, b - 0x1F1E6 + 65).toLowerCase();
+    const found = countryFromFlag(code);
+    if (found) flagCountries.set(found.key, found);
+    i++;
+  }
+  if (flagCountries.size > 1) return null;
+  const flagCountry = flagCountries.size === 1 ? flagCountries.values().next().value : null;
+  if (flagCountry && textCountry && flagCountry.key !== textCountry.key) return null;
+  return flagCountry || textCountry;
 };
 
 async function db(path, options = {}) {
