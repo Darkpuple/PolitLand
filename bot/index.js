@@ -190,25 +190,29 @@ const countryFromFlag = code => {
   return null;
 };
 
-// Ищет название страны и флаг в любой части ника, независимо от регистра и символа |.
-const countryInNickname = nickname => {
-  const value = norm(nickname);
-  if (!value) return null;
-  const textMatches = [];
-  for (const [alias, entry] of aliases) {
-    if (!entry) continue;
-    const escaped = alias.replace(/[.*+?^\$\{\}()|[\]\\\\]/g, "\\$&");
-    const pattern = new RegExp("(^|[^\\p{L}\\p{N}])" + escaped + "($|[^\\p{L}\\p{N}])", "u");
-    if (pattern.test(value)) textMatches.push({ entry, length: alias.length });
-  }
-  let textCountry = null;
-  if (textMatches.length) {
-    const longest = Math.max(...textMatches.map(match => match.length));
-    const countries = new Map(textMatches.filter(match => match.length === longest).map(match => [match.entry.key, match.entry]));
-    if (countries.size === 1) textCountry = countries.values().next().value;
-  }
+// Regex-ы создаются один раз при запуске бота, а не для каждого ника.
+const countryAliasPatterns = [...aliases.entries()]
+  .filter(([alias, entry]) => alias && entry)
+  .map(([alias, entry]) => ({
+    entry,
+    length: alias.length,
+    pattern: new RegExp("(^|[^\\p{L}\\p{N}])" + alias.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&") + "($|[^\\p{L}\\p{N}])", "u")
+  }))
+  .sort((a, b) => b.length - a.length);
 
-  const points = Array.from(String(nickname));
+// Ищет название страны и флаг в любой части ника.
+const countryInNickname = nickname => {
+  const raw = String(nickname || "");
+  const value = norm(raw);
+  if (!value) return null;
+  let textCountry = null, longest = 0, ambiguous = false;
+  for (const item of countryAliasPatterns) {
+    if (!item.pattern.test(value)) continue;
+    if (item.length > longest) { textCountry = item.entry; longest = item.length; ambiguous = false; }
+    else if (item.length === longest && textCountry.key !== item.entry.key) ambiguous = true;
+  }
+  if (ambiguous) textCountry = null;
+  const points = Array.from(raw);
   const flagCountries = new Map();
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i].codePointAt(0), b = points[i + 1].codePointAt(0);
@@ -260,8 +264,19 @@ async function reply(message, content) {
   for (const part of splitMessage(content)) await message.reply({ content: part, allowedMentions: { repliedUser: false } });
 }
 
+let cachedGuildMembers = null;
+let cachedGuildMembersAt = 0;
+let guildMembersFetchPromise = null;
+async function getGuildMembers(guild) {
+  if (cachedGuildMembers && Date.now() - cachedGuildMembersAt < 60000) return cachedGuildMembers;
+  if (guildMembersFetchPromise) return guildMembersFetchPromise;
+  guildMembersFetchPromise = guild.members.fetch()
+    .then(members => { cachedGuildMembers = members; cachedGuildMembersAt = Date.now(); return members; })
+    .finally(() => { guildMembersFetchPromise = null; });
+  return guildMembersFetchPromise;
+}
 async function syncLeaders(guild, members = null) {
-  members = members || await guild.members.fetch();
+  members = members || await getGuildMembers(guild);
   const groups = new Map();
   let roleCount = 0, unmatched = 0;
 
@@ -291,6 +306,7 @@ async function syncLeaders(guild, members = null) {
       country_name: entry.country.ru,
       leader_name: entry.name,
       discord_username: entry.member.user.username || entry.member.user.globalName || "unknown",
+      discord_nickname: entry.member.nickname || entry.member.user.globalName || entry.member.user.username || "не указан",
       discord_id: discordId
     });
   }
@@ -361,7 +377,7 @@ function syncReport(result, organizations) {
 }
 
 async function showLeaders(message, query) {
-  const rows = await db("state_leaders?select=country_key,country_name,leader_name,discord_username&order=country_name.asc&limit=1000") || [];
+  const rows = await db("state_leaders?select=country_key,country_name,leader_name,discord_username,discord_nickname&order=country_name.asc&limit=1000") || [];
   if (query) {
     const c = country(query);
     const row = rows.find(item => (c && item.country_key === c.key) ||
@@ -372,7 +388,7 @@ async function showLeaders(message, query) {
   }
   if (!rows.length) return reply(message, "Список глав государств пока пуст.");
   const output = "**Главы государств PolitLand**\n" +
-    rows.map(row => "• **" + row.country_name + "** — " + row.leader_name).join("\n");
+    rows.map(row => "• **" + row.country_name + "** — " + row.leader_name + " · " + (row.discord_nickname || row.discord_username || "ник не указан")).join("\n");
   return reply(message, output);
 }
 
@@ -420,10 +436,13 @@ client.on("messageCreate", async message => {
     } else if (command === "leadermap") {
       await showLeaders(message, args.join(" "));
     } else if (command === "syncmap") {
-      const members = await message.guild.members.fetch();
+      const startedAt = Date.now();
+      const progress = await message.reply({ content: "⏳ Загружаю участников Discord и проверяю страны…", allowedMentions: { repliedUser: false } });
+      const members = await getGuildMembers(message.guild);
       const result = await syncLeaders(message.guild, members);
       const organizations = await syncOrganizations(message.guild, members);
-      await reply(message, syncReport(result, organizations));
+      const report = syncReport(result, organizations) + "\\nВремя выполнения: " + ((Date.now() - startedAt) / 1000).toFixed(1) + " сек."; 
+      await progress.edit({ content: report });
     }
   } catch (error) {
     console.error("Command error:", error?.stack || error);
