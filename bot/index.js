@@ -232,7 +232,7 @@ async function syncLeaders(guild) {
   for (const member of members.values()) {
     if (!member.roles.cache.has(REGISTERED_ROLE_ID)) continue;
     roleCount++;
-    const nickname = member.nickname || "";
+    const nickname = member.nickname || member.user.globalName || member.user.username || "";
     // Страна может находиться в любой части ника — до или после |.
     const c = countryInNickname(nickname);
     if (!c) { unmatched++; continue; }
