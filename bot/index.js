@@ -76,13 +76,15 @@ async function syncLeaders(guild) {
   for (const member of members.values()) {
     if (!member.roles.cache.has(REGISTERED_ROLE_ID)) continue;
     roleCount++;
-    const nickname = member.nickname || member.user.globalName || member.user.username || "";
-    const divider = nickname.indexOf("|");
-    if (divider < 0) { unmatched++; continue; }
-    const c = country(nickname.slice(0, divider).trim());
+    const nickname = member.nickname || "";
+    const parts = nickname.split("|").map(part => part.trim());
+    // Nickname format: flag emoji | country. The leader name comes from the Discord profile.
+    if (parts.length < 2 || !parts[0] || !parts[1]) { unmatched++; continue; }
+    const c = country(parts[1]);
     if (!c) { unmatched++; continue; }
+    const displayName = String(member.user.globalName || member.user.username || "").trim();
     if (!groups.has(c.key)) groups.set(c.key, []);
-    groups.get(c.key).push({ country: c, name: nickname.slice(divider + 1).trim(), member });
+    groups.get(c.key).push({ country: c, name: displayName, member });
   }
 
   const rows = [], conflicts = [], invalid = [];
