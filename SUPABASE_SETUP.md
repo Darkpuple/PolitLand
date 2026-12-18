@@ -70,6 +70,6 @@
 Для привязки Discord к аккаунту PolitLand добавлена миграция:
 - `supabase/migrations/20261218_discord_account_linking.sql`
 
-Она создаёт таблицы `discord_account_links` и `discord_link_requests`. Они закрыты от `anon` и `authenticated`; доступ бота выполняется только серверным ключом Supabase `service_role` из Cloudflare Worker. Не помещай этот ключ в сайт или GitHub.
+Она создаёт таблицы `discord_account_links`, `discord_link_requests` и `discord_link_codes`. Они закрыты от `anon` и `authenticated`; доступ бота выполняется только серверным ключом Supabase `service_role` из Cloudflare Worker. Не помещай этот ключ в сайт или GitHub. Для привязки используется временный код, созданный из уже авторизованной сессии PolitLand; пароль пользователя боту не передаётся.
 
 Для уже настроенного проекта миграция применена через подключённый Supabase. Для нового проекта выполни её после основной схемы.
