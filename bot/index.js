@@ -416,13 +416,9 @@ const processedCommandIds = new Set();
 
 client.on("messageCreate", async message => {
   if (!message.guild || message.author.bot || message.guild.id !== DISCORD_GUILD_ID) return;
-  // Защита от повторной обработки одного Discord-сообщения.
-  if (processedCommandIds.has(message.id)) return;
-  processedCommandIds.add(message.id);
-  if (processedCommandIds.size > 2000) processedCommandIds.clear();
   if (!message.content.startsWith(PREFIX)) return;
 
-  const [rawCommand, ...args] = message.content.slice(PREFIX.length).trim().split(/\s+/);
+  const [rawCommand, ...args] = message.content.slice(PREFIX.length).trim().split(/\\s+/);
   const command = (rawCommand || "").toLowerCase();
   if (!["helpmap", "leadermap", "syncmap"].includes(command)) return;
 
@@ -432,6 +428,17 @@ client.on("messageCreate", async message => {
   }
 
   try {
+    // Защита от повторного события и от параллельных экземпляров бота.
+    if (processedCommandIds.has(message.id)) return;
+    processedCommandIds.add(message.id);
+    const claimed = await db("bot_processed_commands?on_conflict=message_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+      body: JSON.stringify({ message_id: String(message.id) })
+    });
+    if (!Array.isArray(claimed) || claimed.length === 0) return;
+    if (processedCommandIds.size > 5000) processedCommandIds.clear();
+
     if (command === "helpmap") {
       await reply(message,
         "**PolitLand Bot**\n" +
