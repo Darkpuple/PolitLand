@@ -11,6 +11,12 @@ const {
   PREFIX = "!"
 } = process.env;
 
+const ORGANIZATION_ROLES = [
+  { id: "1574092641988116601", type: "ЧВК" },
+  { id: "1574441184183722054", type: "Террористическая организация" },
+  { id: "1574441111085260910", type: "Спецслужба" }
+];
+
 const DB_KEY = SUPABASE_SERVICE_ROLE_KEY || SUPABASE_SECRET_KEY;
 if (!DISCORD_BOT_TOKEN || !SUPABASE_URL || !DB_KEY) {
   throw new Error("Missing required environment variables: Discord token and Supabase credentials are required.");
@@ -254,8 +260,8 @@ async function reply(message, content) {
   for (const part of splitMessage(content)) await message.reply({ content: part, allowedMentions: { repliedUser: false } });
 }
 
-async function syncLeaders(guild) {
-  const members = await guild.members.fetch();
+async function syncLeaders(guild, members = null) {
+  members = members || await guild.members.fetch();
   const groups = new Map();
   let roleCount = 0, unmatched = 0;
 
@@ -300,16 +306,56 @@ async function syncLeaders(guild) {
   return { scanned: members.size, roleCount, updated: rows.length, conflicts, invalid, unmatched };
 }
 
-function syncReport(result) {
+async function syncOrganizations(guild, members = null) {
+  members = members || await guild.members.fetch();
+  const rows = [], unmatched = [], invalid = [];
+  for (const member of members.values()) {
+    const nickname = member.nickname || member.user.globalName || member.user.username || "";
+    const matchedCountry = countryInNickname(nickname);
+    for (const role of ORGANIZATION_ROLES) {
+      if (!member.roles.cache.has(role.id)) continue;
+      const discordId = String(member.user.id || "");
+      const displayName = String(member.user.globalName || member.user.username || "").trim();
+      if (!/^\\d{17,20}$/.test(discordId) || !displayName || displayName.length > 80) {
+        invalid.push(role.type + ": " + (displayName || discordId || "без имени"));
+        continue;
+      }
+      if (!matchedCountry) unmatched.push(role.type + ": " + displayName);
+      rows.push({
+        discord_id: discordId,
+        organization_type: role.type,
+        display_name: displayName,
+        discord_username: member.user.username || member.user.globalName || "unknown",
+        discord_nickname: String(nickname).slice(0, 100),
+        country_key: matchedCountry ? matchedCountry.key : null,
+        country_name: matchedCountry ? matchedCountry.ru : null
+      });
+    }
+  }
+  if (rows.length) {
+    await db("state_organizations?on_conflict=discord_id,organization_type", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify(rows)
+    });
+  }
+  return { scanned: members.size, updated: rows.length, unmatched, invalid };
+}
+
+function syncReport(result, organizations) {
   const lines = [
     "**Синхронизация PolitLand завершена**",
     "Участников проверено: " + result.scanned,
     "С ролью «Зарегистрирован»: " + result.roleCount,
     "Глав добавлено/обновлено: " + result.updated,
-    "Нераспознанных никнеймов: " + result.unmatched
+    "Нераспознанных никнеймов глав государств: " + result.unmatched,
+    "Организаций и структур синхронизировано: " + organizations.updated,
+    "Без определённой страны: " + organizations.unmatched.length
   ];
   if (result.conflicts.length) lines.push("Конфликты (пропущены): " + result.conflicts.slice(0, 15).join(", "));
-  if (result.invalid.length) lines.push("Некорректные записи (пропущены): " + result.invalid.slice(0, 15).join(", "));
+  if (result.invalid.length) lines.push("Некорректные записи глав (пропущены): " + result.invalid.slice(0, 15).join(", "));
+  if (organizations.unmatched.length) lines.push("Страна не распознана у организаций: " + organizations.unmatched.slice(0, 10).join("; "));
+  if (organizations.invalid.length) lines.push("Некорректные записи организаций: " + organizations.invalid.slice(0, 10).join("; "));
   lines.push("Отсутствующие главы не удалялись. Роли Discord не изменялись.");
   return lines.join("\n");
 }
@@ -369,13 +415,15 @@ client.on("messageCreate", async message => {
         "**PolitLand Bot**\n" +
         "`!helpmap` — список команд\n" +
         "`!leadermap [государство]` — список глав или глава выбранного государства\n" +
-        "`!syncmap` — синхронизация глав по роли «Зарегистрирован»\n" +
+        "`!syncmap` — синхронизация глав и организаций по ролям Discord\n" +
         "Бот не меняет роли Discord и не удаляет отсутствующие записи.");
     } else if (command === "leadermap") {
       await showLeaders(message, args.join(" "));
     } else if (command === "syncmap") {
-      const result = await syncLeaders(message.guild);
-      await reply(message, syncReport(result));
+      const members = await message.guild.members.fetch();
+      const result = await syncLeaders(message.guild, members);
+      const organizations = await syncOrganizations(message.guild, members);
+      await reply(message, syncReport(result, organizations));
     }
   } catch (error) {
     console.error("Command error:", error?.stack || error);
