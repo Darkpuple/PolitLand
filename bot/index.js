@@ -32,6 +32,24 @@ for (const c of COUNTRIES) {
 }
 const country = value => aliases.get(norm(value)) || null;
 
+// Ищет название страны в любой части ника, независимо от символа |.
+const countryInNickname = nickname => {
+  const value = norm(nickname);
+  if (!value) return null;
+  const matches = [];
+  for (const [alias, entry] of aliases) {
+    if (!entry) continue;
+    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\const country = value => aliases.get(norm(value)) || null;
+");
+    const pattern = new RegExp("(^|[^\\p{L}\\p{N}])" + escaped + "($|[^\\p{L}\\p{N}])", "u");
+    if (pattern.test(value)) matches.push({ entry, length: alias.length });
+  }
+  if (!matches.length) return null;
+  const longest = Math.max(...matches.map(match => match.length));
+  const countries = new Map(matches.filter(match => match.length === longest).map(match => [match.entry.key, match.entry]));
+  return countries.size === 1 ? countries.values().next().value : null;
+};
+
 async function db(path, options = {}) {
   const response = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + path, {
     ...options,
@@ -77,10 +95,8 @@ async function syncLeaders(guild) {
     if (!member.roles.cache.has(REGISTERED_ROLE_ID)) continue;
     roleCount++;
     const nickname = member.nickname || "";
-    const parts = nickname.split("|").map(part => part.trim());
-    // Nickname format: flag emoji | country. The leader name comes from the Discord profile.
-    if (parts.length < 2 || !parts[0] || !parts[1]) { unmatched++; continue; }
-    const c = country(parts[1]);
+    // Страна может находиться в любой части ника — до или после |.
+    const c = countryInNickname(nickname);
     if (!c) { unmatched++; continue; }
     const displayName = String(member.user.globalName || member.user.username || "").trim();
     if (!groups.has(c.key)) groups.set(c.key, []);
