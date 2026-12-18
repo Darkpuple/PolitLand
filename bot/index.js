@@ -344,8 +344,14 @@ client.once("ready", () => {
   console.log("PolitLand bot online as " + client.user.tag);
 });
 
+const processedCommandIds = new Set();
+
 client.on("messageCreate", async message => {
   if (!message.guild || message.author.bot || message.guild.id !== DISCORD_GUILD_ID) return;
+  // Защита от повторной обработки одного Discord-сообщения.
+  if (processedCommandIds.has(message.id)) return;
+  processedCommandIds.add(message.id);
+  if (processedCommandIds.size > 2000) processedCommandIds.clear();
   if (!message.content.startsWith(PREFIX)) return;
 
   const [rawCommand, ...args] = message.content.slice(PREFIX.length).trim().split(/\s+/);
@@ -368,9 +374,8 @@ client.on("messageCreate", async message => {
     } else if (command === "leadermap") {
       await showLeaders(message, args.join(" "));
     } else if (command === "syncmap") {
-      const progressMessage = await message.reply("Синхронизация запущена…");
       const result = await syncLeaders(message.guild);
-      await progressMessage.edit({ content: syncReport(result) });
+      await reply(message, syncReport(result));
     }
   } catch (error) {
     console.error("Command error:", error?.stack || error);
