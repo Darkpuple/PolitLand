@@ -316,7 +316,7 @@ async function syncOrganizations(guild, members = null) {
       if (!member.roles.cache.has(role.id)) continue;
       const discordId = String(member.user.id || "");
       const displayName = String(member.user.globalName || member.user.username || "").trim();
-      if (!/^\\d{17,20}$/.test(discordId) || !displayName || displayName.length > 80) {
+      if (!/^\d{17,20}$/.test(discordId) || !displayName || displayName.length > 80) {
         invalid.push(role.type + ": " + (displayName || discordId || "без имени"));
         continue;
       }
