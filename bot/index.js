@@ -39,8 +39,7 @@ const countryInNickname = nickname => {
   const matches = [];
   for (const [alias, entry] of aliases) {
     if (!entry) continue;
-    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\const country = value => aliases.get(norm(value)) || null;
-");
+    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const pattern = new RegExp("(^|[^\\p{L}\\p{N}])" + escaped + "($|[^\\p{L}\\p{N}])", "u");
     if (pattern.test(value)) matches.push({ entry, length: alias.length });
   }
