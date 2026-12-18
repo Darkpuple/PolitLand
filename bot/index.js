@@ -190,26 +190,24 @@ const countryFromFlag = code => {
   return null;
 };
 
-// Regex-ы создаются один раз при запуске бота, а не для каждого ника.
-const countryAliasPatterns = [...aliases.entries()]
-  .filter(([alias, entry]) => alias && entry)
-  .map(([alias, entry]) => ({
-    entry,
-    length: alias.length,
-    pattern: new RegExp("(^|[^\\p{L}\\p{N}])" + alias.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&") + "($|[^\\p{L}\\p{N}])", "u")
-  }))
-  .sort((a, b) => b.length - a.length);
+// Единый заранее скомпилированный regex: один проход по нику вместо проверки сотен шаблонов.
+const countryAliases = [...aliases.entries()].filter(([alias, entry]) => alias && entry).sort((a, b) => b[0].length - a[0].length);
+const countryAliasRegex = new RegExp(
+  "(^|[^\\p{L}\\p{N}])(" + countryAliases.map(([alias]) => alias.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")).join("|") + ")(?=$|[^\\p{L}\\p{N}])",
+  "gu"
+);
 
-// Ищет название страны и флаг в любой части ника.
 const countryInNickname = nickname => {
   const raw = String(nickname || "");
   const value = norm(raw);
   if (!value) return null;
-  let textCountry = null, longest = 0, ambiguous = false;
-  for (const item of countryAliasPatterns) {
-    if (!item.pattern.test(value)) continue;
-    if (item.length > longest) { textCountry = item.entry; longest = item.length; ambiguous = false; }
-    else if (item.length === longest && textCountry.key !== item.entry.key) ambiguous = true;
+  countryAliasRegex.lastIndex = 0;
+  let textCountry = null, longest = 0, ambiguous = false, match;
+  while ((match = countryAliasRegex.exec(value)) !== null) {
+    const entry = aliases.get(match[2]);
+    if (!entry) continue;
+    if (match[2].length > longest) { textCountry = entry; longest = match[2].length; ambiguous = false; }
+    else if (match[2].length === longest && textCountry.key !== entry.key) ambiguous = true;
   }
   if (ambiguous) textCountry = null;
   const points = Array.from(raw);
@@ -226,6 +224,14 @@ const countryInNickname = nickname => {
   const flagCountry = flagCountries.size === 1 ? flagCountries.values().next().value : null;
   if (flagCountry && textCountry && flagCountry.key !== textCountry.key) return null;
   return flagCountry || textCountry;
+};
+
+const memberCountryCache = new WeakMap();
+const countryForMember = (member, nickname) => {
+  if (memberCountryCache.has(member)) return memberCountryCache.get(member);
+  const country = countryInNickname(nickname);
+  memberCountryCache.set(member, country);
+  return country;
 };
 
 async function db(path, options = {}) {
@@ -285,7 +291,7 @@ async function syncLeaders(guild, members = null) {
     roleCount++;
     const nickname = member.nickname || member.user.globalName || member.user.username || "";
     // Страна может находиться в любой части ника — до или после |.
-    const c = countryInNickname(nickname);
+    const c = countryForMember(member, nickname);
     if (!c) { unmatched++; continue; }
     const displayName = String(member.user.globalName || member.user.username || "").trim();
     if (!groups.has(c.key)) groups.set(c.key, []);
@@ -327,7 +333,7 @@ async function syncOrganizations(guild, members = null) {
   const rows = [], unmatched = [], invalid = [];
   for (const member of members.values()) {
     const nickname = member.nickname || member.user.globalName || member.user.username || "";
-    const matchedCountry = countryInNickname(nickname);
+    const matchedCountry = countryForMember(member, nickname);
     for (const role of ORGANIZATION_ROLES) {
       if (!member.roles.cache.has(role.id)) continue;
       const discordId = String(member.user.id || "");
