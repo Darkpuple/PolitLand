@@ -344,9 +344,11 @@ mapEl.addEventListener('pointerup',finishFreehand,true);mapEl.addEventListener('
 const syncOwnedDrawnAreas=()=>{const own=editableItems.getLayers().map(layer=>{const f=layer.toGeoJSON();return {...f,properties:{...(layer.feature?.properties||f.properties||{}),created_by:currentUser?.id}}});customAreas=[...customAreas.filter(f=>f.properties?.created_by!==currentUser?.id),...own];customLayersDirty=true};map.on(L.Draw.Event.EDITED,()=>{syncOwnedDrawnAreas();save()});map.on(L.Draw.Event.DELETED,()=>{syncOwnedDrawnAreas();save()});
 async function loadSharedData(){
  if(saveInProgress)return;
- const {data:rows,error}=await sb.from('country_edits').select('*');
+ const [{data:rows,error},{data:areas,error:areaErr}]=await Promise.all([
+  sb.from('country_edits').select('*'),
+  sb.from('custom_areas').select('*')
+ ]);
  if(error){console.error(error);$('status').textContent='Не удалось загрузить общие изменения: '+error.message;return}
- const {data:areas,error:areaErr}=await sb.from('custom_areas').select('*');
  if(areaErr){console.error(areaErr);$('status').textContent='Не удалось загрузить территории: '+areaErr.message+'. Локальные данные не перезаписаны.';return}
  edits={};(rows||[]).forEach(r=>edits[r.country_key]={owner:r.owner,color:r.color});
  remoteCountrySnapshot=countrySnapshot(rows);
