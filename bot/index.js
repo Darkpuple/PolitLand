@@ -449,7 +449,16 @@ client.on("messageCreate", async message => {
         "`!syncmap` — синхронизация глав и организаций по ролям Discord\n" +
         "Бот не меняет роли Discord и не удаляет отсутствующие записи.");
     } else if (command === "leadermap") {
+      // !leadermap must reflect current Discord leaders, not only the last saved snapshot.
+      const progress = await message.reply({ content: "⏳ Проверяю актуальных глав в Discord…", allowedMentions: { repliedUser: false } });
+      const members = await getGuildMembers(message.guild, { force: true });
+      const syncResult = await syncLeaders(message.guild, members);
       await showLeaders(message, args.join(" "));
+      const notes = [];
+      if (syncResult.conflicts.length) notes.push("Конфликт ролей: " + syncResult.conflicts.join(", "));
+      if (syncResult.unmatched) notes.push("Не распознано стран: " + syncResult.unmatched);
+      if (notes.length) await progress.edit({ content: "⚠️ Список обновлён с оговорками. " + notes.join(" · ") });
+      else await progress.edit({ content: "✅ Список глав проверен по актуальным участникам Discord." });
     } else if (command === "syncmap") {
       const startedAt = Date.now();
       const progress = await message.reply({ content: "⏳ Загружаю участников Discord и проверяю страны…", allowedMentions: { repliedUser: false } });
