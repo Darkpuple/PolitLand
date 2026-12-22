@@ -273,10 +273,12 @@ async function reply(message, content) {
 let cachedGuildMembers = null;
 let cachedGuildMembersAt = 0;
 let guildMembersFetchPromise = null;
-async function getGuildMembers(guild) {
-  if (cachedGuildMembers && Date.now() - cachedGuildMembersAt < 60000) return cachedGuildMembers;
-  if (guildMembersFetchPromise) return guildMembersFetchPromise;
-  guildMembersFetchPromise = guild.members.fetch()
+async function getGuildMembers(guild, { force = false } = {}) {
+  // For an explicit sync command, always fetch the latest Discord member data.
+  if (!force && cachedGuildMembers && Date.now() - cachedGuildMembersAt < 60000) return cachedGuildMembers;
+  if (guildMembersFetchPromise && !force) return guildMembersFetchPromise;
+  if (force) { cachedGuildMembers = null; cachedGuildMembersAt = 0; }
+  guildMembersFetchPromise = guild.members.fetch({ force: true })
     .then(members => { cachedGuildMembers = members; cachedGuildMembersAt = Date.now(); return members; })
     .finally(() => { guildMembersFetchPromise = null; });
   return guildMembersFetchPromise;
@@ -451,7 +453,7 @@ client.on("messageCreate", async message => {
     } else if (command === "syncmap") {
       const startedAt = Date.now();
       const progress = await message.reply({ content: "⏳ Загружаю участников Discord и проверяю страны…", allowedMentions: { repliedUser: false } });
-      const members = await getGuildMembers(message.guild);
+      const members = await getGuildMembers(message.guild, { force: true });
       const result = await syncLeaders(message.guild, members);
       const organizations = await syncOrganizations(message.guild, members);
       const report = syncReport(result, organizations) + "\\nВремя выполнения: " + ((Date.now() - startedAt) / 1000).toFixed(1) + " сек."; 
