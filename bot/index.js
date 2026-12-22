@@ -328,15 +328,17 @@ async function syncLeaders(guild, members = null) {
     const id = String(entry.member.user?.id || "");
     if (id && /^\d{17,20}$/.test(id) && !invalid.includes(entry.country.ru)) eligibleByCountry.set(key, id);
   }
-  const eligibleIds = new Set(eligibleByCountry.values());
-  const staleIds = [...new Set(savedRows.filter(row => row.discord_id && !eligibleIds.has(String(row.discord_id))).map(row => String(row.discord_id)))];
+  const staleRows = savedRows.filter(row =>
+    row.discord_id && eligibleByCountry.get(row.country_key) !== String(row.discord_id)
+  );
+  const staleIds = [...new Set(staleRows.map(row => String(row.discord_id)))];
   let removed = 0;
   if (staleIds.length) {
     await db("state_leaders?discord_id=in.(" + staleIds.join(",") + ")", {
       method: "DELETE",
       headers: { Prefer: "return=minimal" }
     });
-    removed = savedRows.filter(row => row.discord_id && staleIds.includes(String(row.discord_id))).length;
+    removed = staleRows.length;
   }
 
   if (rows.length) {
