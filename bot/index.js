@@ -319,28 +319,24 @@ async function syncLeaders(guild, members = null) {
     });
   }
 
-  // Reconcile saved rows against the current Discord role + nickname state.
-  // Old rows were previously only upserted, so removed/renamed leaders could remain forever.
+  // Keep only one currently registered Discord member per country.
   const savedRows = await db("state_leaders?select=country_key,discord_id") || [];
-  const currentById = new Map();
-  for (const member of members.values()) {
-    const id = String(member.user?.id || "");
-    if (!id || !member.roles.cache.has(REGISTERED_ROLE_ID)) continue;
-    const nickname = member.nickname || member.user.globalName || member.user.username || "";
-    const matched = countryForMember(member, nickname);
-    if (matched) currentById.set(id, matched.key);
+  const eligibleByCountry = new Map();
+  for (const [key, list] of groups) {
+    if (list.length !== 1) continue;
+    const entry = list[0];
+    const id = String(entry.member.user?.id || "");
+    if (id && /^\d{17,20}$/.test(id) && !invalid.includes(entry.country.ru)) eligibleByCountry.set(key, id);
   }
+  const eligibleIds = new Set(eligibleByCountry.values());
+  const staleIds = [...new Set(savedRows.filter(row => row.discord_id && !eligibleIds.has(String(row.discord_id))).map(row => String(row.discord_id)))];
   let removed = 0;
-  for (const saved of savedRows) {
-    if (!saved.discord_id) continue; // Keep manually maintained rows without a Discord owner.
-    const currentCountry = currentById.get(String(saved.discord_id));
-    if (currentCountry === saved.country_key) continue;
-    await db("state_leaders?country_key=eq." + encodeURIComponent(saved.country_key) +
-      "&discord_id=eq." + encodeURIComponent(String(saved.discord_id)), {
+  if (staleIds.length) {
+    await db("state_leaders?discord_id=in.(" + staleIds.join(",") + ")", {
       method: "DELETE",
       headers: { Prefer: "return=minimal" }
     });
-    removed++;
+    removed = savedRows.filter(row => row.discord_id && staleIds.includes(String(row.discord_id))).length;
   }
 
   if (rows.length) {
@@ -380,6 +376,20 @@ async function syncOrganizations(guild, members = null) {
       });
     }
   }
+  const saved = await db("state_organizations?select=discord_id,organization_type") || [];
+  const active = new Set(rows.map(row => String(row.discord_id) + "|" + row.organization_type));
+  const stale = saved.filter(row => row.discord_id && !active.has(String(row.discord_id) + "|" + row.organization_type));
+  if (stale.length) {
+    const types = [...new Set(stale.map(row => row.organization_type))];
+    for (const type of types) {
+      const ids = stale.filter(row => row.organization_type === type).map(row => String(row.discord_id));
+      if (!ids.length) continue;
+      await db("state_organizations?organization_type=eq." + encodeURIComponent(type) + "&discord_id=in.(" + ids.join(",") + ")", {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" }
+      });
+    }
+  }
   if (rows.length) {
     await db("state_organizations?on_conflict=discord_id,organization_type", {
       method: "POST",
@@ -387,7 +397,7 @@ async function syncOrganizations(guild, members = null) {
       body: JSON.stringify(rows)
     });
   }
-  return { scanned: members.size, updated: rows.length, unmatched, invalid };
+  return { scanned: members.size, updated: rows.length, removed: stale.length, unmatched, invalid };
 }
 
 function syncReport(result, organizations) {
@@ -399,13 +409,14 @@ function syncReport(result, organizations) {
     "Устаревших записей удалено: " + (result.removed || 0),
     "Нераспознанных никнеймов глав государств: " + result.unmatched,
     "Организаций и структур синхронизировано: " + organizations.updated,
+    "Устаревших организаций удалено: " + (organizations.removed || 0),
     "Без определённой страны: " + organizations.unmatched.length
   ];
   if (result.conflicts.length) lines.push("Конфликты (пропущены): " + result.conflicts.slice(0, 15).join(", "));
   if (result.invalid.length) lines.push("Некорректные записи глав (пропущены): " + result.invalid.slice(0, 15).join(", "));
   if (organizations.unmatched.length) lines.push("Страна не распознана у организаций: " + organizations.unmatched.slice(0, 10).join("; "));
   if (organizations.invalid.length) lines.push("Некорректные записи организаций: " + organizations.invalid.slice(0, 10).join("; "));
-  lines.push("Отсутствующие главы не удалялись. Роли Discord не изменялись.");
+  lines.push("Удалялись только устаревшие привязки глав; роли Discord не изменялись.");
   return lines.join("\n");
 }
 
@@ -472,7 +483,7 @@ client.on("messageCreate", async message => {
         "`!helpmap` — список команд\n" +
         "`!leadermap [государство]` — список глав или глава выбранного государства\n" +
         "`!syncmap` — синхронизация глав и организаций по ролям Discord\n" +
-        "Бот не меняет роли Discord и не удаляет отсутствующие записи.");
+        "Бот не меняет роли Discord; устаревшие записи без актуальной роли удаляются.");
     } else if (command === "leadermap") {
       // !leadermap must reflect current Discord leaders, not only the last saved snapshot.
       const progress = await message.reply({ content: "⏳ Проверяю актуальных глав в Discord…", allowedMentions: { repliedUser: false } });
