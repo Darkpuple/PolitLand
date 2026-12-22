@@ -395,7 +395,8 @@ function syncReport(result, organizations) {
     "**Синхронизация PolitLand завершена**",
     "Участников проверено: " + result.scanned,
     "С ролью «Зарегистрирован»: " + result.roleCount,
-    "Глав добавлено/обновлено: " + result.updated,\n    "Устаревших записей удалено: " + (result.removed || 0),
+    "Глав добавлено/обновлено: " + result.updated,
+    "Устаревших записей удалено: " + (result.removed || 0),
     "Нераспознанных никнеймов глав государств: " + result.unmatched,
     "Организаций и структур синхронизировано: " + organizations.updated,
     "Без определённой страны: " + organizations.unmatched.length
@@ -480,7 +481,8 @@ client.on("messageCreate", async message => {
       await showLeaders(message, args.join(" "));
       const notes = [];
       if (syncResult.conflicts.length) notes.push("Конфликт ролей: " + syncResult.conflicts.join(", "));
-      if (syncResult.unmatched) notes.push("Не распознано стран: " + syncResult.unmatched);\n      if (syncResult.removed) notes.push("Удалено устаревших записей: " + syncResult.removed);
+      if (syncResult.unmatched) notes.push("Не распознано стран: " + syncResult.unmatched);
+      if (syncResult.removed) notes.push("Удалено устаревших записей: " + syncResult.removed);
       if (notes.length) await progress.edit({ content: "⚠️ Список обновлён с оговорками. " + notes.join(" · ") });
       else await progress.edit({ content: "✅ Список глав проверен по актуальным участникам Discord." });
     } else if (command === "syncmap") {
