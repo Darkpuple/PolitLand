@@ -60,6 +60,18 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSe
 const map=L.map('map',{worldCopyJump:true,minZoom:2,preferCanvas:true,attributionControl:true,renderer:L.canvas({padding:0.5})}).setView([22,0],2);
 const baseTiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}?lang=ru',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);
 map.getContainer().style.background='#0b1522';const sourceNote=L.control({position:'bottomright'});sourceNote.onAdd=()=>{const el=L.DomUtil.create('div','map-source-note');el.textContent='Топография, рельеф и подписи · Esri | Границы стран · GeoJSON';return el};sourceNote.addTo(map);
+let mapResizeFrame=0,lastMapSize='';
+if(typeof ResizeObserver!=='undefined'){
+ const mapResizeObserver=new ResizeObserver(()=>{
+  if(mapResizeFrame)return;
+  mapResizeFrame=requestAnimationFrame(()=>{
+   mapResizeFrame=0;
+   const el=map.getContainer(),size=el.clientWidth+'x'+el.clientHeight;
+   if(size!==lastMapSize){lastMapSize=size;map.invalidateSize({pan:false,debounceMoveend:true})}
+  });
+ });
+ mapResizeObserver.observe(map.getContainer());
+}
 let features=[],geoLayer=null,selected=null,baseMode=false,editorPage=false,occupiedMode=false,geoNeedsRebuild=true,displayCache=null,expandedCountryKeys=new Set(),customLayersDirty=true,geoBoundsIndex=new Map(),cityMode=false,splitMode=false,splitPoints=[];
 let currentUser=null,appRole='player',canEdit=false,adminPage=false,edits={},customAreas=[],leaders=[],rolePermissionCache={},userPermissionCache={},adminUsersCache=[];let leadersLoadPromise=null,leadersReloadRequested=false;let authMode='login',authBusy=false;
 try{edits=JSON.parse(localStorage.getItem('politlandEdits')||localStorage.getItem('worldRpEdits')||'{}');customAreas=JSON.parse(localStorage.getItem('politlandCustomAreas')||localStorage.getItem('worldRpCustomAreas')||'[]')}catch{}
@@ -195,7 +207,7 @@ function renderMapNow(){
  if(features.length){if(geoNeedsRebuild){geoLayer.clearLayers();geoLayer.addData(displayCountryFeatures());geoNeedsRebuild=false}else geoLayer.setStyle(style);geoLoaded=true}
  if(customLayersDirty){drawnItems.clearLayers();editableItems.clearLayers();directionDecorations.clearLayers();if(!baseMode)customAreas.forEach(f=>{const p=f.properties||{};if(p.kind==='territory'||p.kind==='country_meta')return;if(f.geometry?.type==='Point'&&p.kind==='city'){const c=f.geometry.coordinates,layer=L.marker([c[1],c[0]],{icon:cityIcon(!!p.capital)});layer.feature=f;layer.bindTooltip((p.capital?'Столица: ':'Город: ')+(p.name||''),{sticky:true});drawnItems.addLayer(layer);if(canEdit&&currentUser&&p.created_by===currentUser.id)editableItems.addLayer(layer)}else if(f.geometry?.type==='Point'&&p.militaryType){const c=f.geometry.coordinates,layer=L.marker([c[1],c[0]],{icon:militaryIcon(p.militaryType)});layer.feature=f;layer.bindTooltip((p.name||'Военный объект')+' · '+(p.kindLabel||'Объект'),{sticky:true});drawnItems.addLayer(layer);if(canEdit&&currentUser&&p.created_by===currentUser.id)editableItems.addLayer(layer)}else if(f.geometry?.type==='LineString'&&p.kind==='rp_direction'){const coords=f.geometry.coordinates,latlngs=coords.map(c=>[c[1],c[0]]),line=L.polyline(latlngs,{color:p.color||'#f2c14e',weight:4,opacity:.9});line.feature=f;line.bindTooltip('RP-направление: '+(p.name||'Без подписи'),{sticky:true});drawnItems.addLayer(line);if(canEdit&&currentUser&&p.created_by===currentUser.id)editableItems.addLayer(line);if(latlngs.length>=2){const a=map.latLngToLayerPoint(latlngs[latlngs.length-2]),b=map.latLngToLayerPoint(latlngs[latlngs.length-1]),angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;const head=L.marker(latlngs[latlngs.length-1],{interactive:false,icon:L.divIcon({className:'rp-direction-arrow',html:'<span style="display:block;color:'+(p.color||'#f2c14e')+';font-size:25px;line-height:24px;transform:rotate('+angle+'deg);text-shadow:0 1px 3px #111">➤</span>',iconSize:[24,24],iconAnchor:[12,12]})});directionDecorations.addLayer(head)}}else{const group=L.geoJSON(f,{style:territoryStyle,onEachFeature:(feature,l)=>l.bindTooltip((p.name||'Участок')+' · '+(p.owner||'Владелец не указан'),{sticky:true})});group.eachLayer(layer=>{layer.feature=f;drawnItems.addLayer(layer);if(canEdit&&currentUser&&p.created_by===currentUser.id)editableItems.addLayer(layer)})}});customLayersDirty=false}
  if(baseMode){if(map.hasLayer(drawnItems))map.removeLayer(drawnItems);if(map.hasLayer(editableItems))map.removeLayer(editableItems);if(drawControlAdded){map.removeControl(drawControl);drawControlAdded=false}}else{if(!map.hasLayer(drawnItems))map.addLayer(drawnItems);if(!map.hasLayer(editableItems))map.addLayer(editableItems);if(canEdit&&!drawControlAdded){map.addControl(drawControl);drawControlAdded=true}else if(!canEdit&&drawControlAdded){map.removeControl(drawControl);drawControlAdded=false}}
- buildList('countries',$('filter').value);buildList('playerCountries',$('playerFilter').value);$('count').textContent=Object.keys(edits).length+customAreas.length+' изменений';syncMapLayers();setTimeout(()=>map.invalidateSize({pan:false}),80)
+ buildList('countries',$('filter').value);buildList('playerCountries',$('playerFilter').value);$('count').textContent=Object.keys(edits).length+customAreas.length+' изменений';syncMapLayers()
 }
 let renderFramePending=false;
 function renderMap(){
