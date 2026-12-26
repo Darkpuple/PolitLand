@@ -1,0 +1,28 @@
+name: PolitLand validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: bot/package.json
+      - name: Install bot dependencies
+        working-directory: bot
+        run: npm install --ignore-scripts
+      - name: Validate country and schema contract
+        working-directory: bot
+        run: npm test
+      - name: Check JavaScript syntax
+        run: |
+          node --check bot/index.js
+          node --check bot/validate-data.js
+          node --check assets/js/politland.js
