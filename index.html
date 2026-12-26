@@ -472,7 +472,7 @@ const HISTORICAL_CAPITALS=[["Санкт-Петербург / Петроград"
 const historicalCapitalLayer=L.layerGroup().addTo(map);
 let capitalLabelsVisible=null;
 function syncCapitalLabels(){const visible=map.getZoom()>=4;if(capitalLabelsVisible===visible)return;capitalLabelsVisible=visible;historicalCapitalLayer.eachLayer(marker=>{if(visible)marker.openTooltip();else marker.closeTooltip()})}
-function renderHistoricalCapitals(){if(historicalCapitalLayer.getLayers().length)return;HISTORICAL_CAPITALS.forEach(([name,state,lat,lon])=>{const marker=L.marker([lat,lon],{icon:L.divIcon({className:'capital-anchor',html:'<span></span>',iconSize:[10,10],iconAnchor:[5,5]}),keyboard:true,title:'Столица: '+name,zIndexOffset:1000,interactive:true});marker.bindTooltip(name,{permanent:true,direction:'top',offset:[0,-5],className:'capital-label'});marker.bindPopup('<strong>'+name+'</strong><br>'+state+' · историческая столица 1914 года');historicalCapitalLayer.addLayer(marker)});syncCapitalLabels()}
+function renderHistoricalCapitals(){if(historicalCapitalLayer.getLayers().length)return;HISTORICAL_CAPITALS.forEach(([name,state,lat,lon])=>{const marker=L.marker([lat,lon],{icon:L.divIcon({className:'capital-anchor',html:'<span></span>',iconSize:[8,8],iconAnchor:[4,4]}),keyboard:true,title:'Столица: '+name,zIndexOffset:1000,interactive:true});marker.bindTooltip(name,{permanent:true,direction:'top',offset:[0,-4],className:'capital-label'});marker.bindPopup('<strong>'+name+'</strong><br>'+state+' · историческая столица 1914 года');historicalCapitalLayer.addLayer(marker)});syncCapitalLabels()}
 map.on('zoomend',syncCapitalLabels);
 function renderMapNow(){
  renderHistoricalCapitals();
@@ -767,16 +767,23 @@ sb.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;setT
 })();
 </script></body></html>
 <style>
-/* Minimal historic capital labels: names only, no star badges */
-.capital-anchor{background:transparent!important;border:0!important;pointer-events:none!important}.capital-label{background:transparent!important;border:0!important;border-radius:0!important;color:#182536!important;font:600 12px/1.2 system-ui,-apple-system,sans-serif!important;letter-spacing:.1px;padding:0!important;box-shadow:none!important;text-shadow:-1px -1px 0 #f7f4e9,1px -1px 0 #f7f4e9,-1px 1px 0 #f7f4e9,1px 1px 0 #f7f4e9,0 0 4px #f7f4e9!important;white-space:nowrap}.capital-label:before{display:none!important}
-</style>
-
-<style>
-/* Minimal capital dots and restrained labels */
-.capital-anchor{background:transparent!important;border:0!important}.capital-anchor span{display:block;width:8px;height:8px;border-radius:50%;background:#d93636;border:1px solid #fff;box-shadow:0 0 0 1px #8e2020,0 1px 3px #0007}.capital-label{background:rgba(255,255,255,.82)!important;border:0!important;border-radius:3px!important;color:#263746!important;font:500 11px/1.2 system-ui,-apple-system,sans-serif!important;padding:2px 4px!important;box-shadow:0 1px 3px #0003!important;text-shadow:none!important;white-space:nowrap}.capital-label:before{display:none!important}
-</style>
-
-<style>
-/* Refined, understated capital marker */
-.capital-anchor{background:transparent!important;border:0!important}.capital-anchor span{display:block;width:7px;height:7px;border-radius:50%;background:#a83232;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(83,31,31,.62),0 1px 3px rgba(0,0,0,.32)}.capital-label{background:rgba(248,246,239,.9)!important;border:1px solid rgba(75,83,91,.18)!important;border-radius:3px!important;color:#293541!important;font:500 10px/1.15 system-ui,-apple-system,sans-serif!important;letter-spacing:.05px;padding:2px 4px!important;box-shadow:0 1px 2px rgba(0,0,0,.16)!important;text-shadow:none!important;white-space:nowrap}.capital-label:before{display:none!important}
+/* PolitLand motion system: restrained map markers and lightweight interface feedback */
+.capital-anchor{background:transparent!important;border:0!important;pointer-events:auto!important}
+.capital-anchor span{display:block;width:5px;height:5px;border-radius:50%;background:#a93434;border:1px solid rgba(255,255,255,.96);box-shadow:0 0 0 1px rgba(111,38,38,.55);position:relative}
+.capital-anchor span:after{content:"";position:absolute;inset:-3px;border:1px solid rgba(169,52,52,.35);border-radius:50%;animation:capitalHalo 3.8s ease-out infinite}
+.capital-label{background:transparent!important;border:0!important;border-radius:0!important;color:#263746!important;font:500 10px/1.15 system-ui,-apple-system,sans-serif!important;letter-spacing:.08px;padding:0 2px!important;box-shadow:none!important;text-shadow:-1px -1px 0 rgba(255,255,255,.95),1px -1px 0 rgba(255,255,255,.95),-1px 1px 0 rgba(255,255,255,.95),1px 1px 0 rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.9)!important;white-space:nowrap}
+.capital-label:before{display:none!important}
+button,.tabs button,.nav-drawer button{transition:transform .16s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,opacity .18s ease}
+button:not(:disabled):active,.tabs button:not(:disabled):active,.nav-drawer button:not(:disabled):active{transform:translateY(1px) scale(.985)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(67,145,220,.72);outline-offset:2px}
+.country-list>* ,.admin-user,.admin-log,.leader-card,.organization-card{animation:politlandRise .28s ease both}
+#playerPanel:not(.hidden),#editor:not(.hidden),#adminPanel:not(.hidden){animation:politlandPanelIn .24s ease both}
+.tabs button.active{box-shadow:inset 0 -2px 0 rgba(111,177,235,.9)}
+.leaflet-marker-icon{transition:filter .18s ease}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{animation:politlandPopup .18s ease-out both}
+@keyframes capitalHalo{0%{transform:scale(.72);opacity:.5}75%,100%{transform:scale(1.9);opacity:0}}
+@keyframes politlandRise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes politlandPanelIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes politlandPopup{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.capital-anchor span:after{animation:none!important}button,.tabs button,.nav-drawer button,.country-list>*,.admin-user,.admin-log,.leader-card,.organization-card,#playerPanel:not(.hidden),#editor:not(.hidden),#adminPanel:not(.hidden),.leaflet-popup-content-wrapper,.leaflet-popup-tip{animation:none!important;transition:none!important}}
 </style>
