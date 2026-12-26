@@ -169,6 +169,131 @@ input:focus,select:focus,textarea:focus{border-color:#dfbd65;box-shadow:0 0 0 3p
 .brand-header .brand-emblem{background:none;clip-path:none;filter:drop-shadow(0 3px 8px #c59a3d55)}
 .brand-header .brand-emblem:before{display:none}
 .brand-header .brand-emblem svg{position:relative;z-index:1;width:100%;height:100%;display:block;overflow:visible}
+
+/* PolitLand editorial strategy interface — inspired by politland.mcserver.dev */
+:root{
+ --bg:#0b0d0f;--panel:#111416;--panel2:#191d20;--line:#303638;
+ --text:#f0f0eb;--muted:#a0a5a3;--accent:#c5a36a;--accent2:#e0c58f;
+ --surface:#0e1113;--shadow:0 18px 55px #0009;
+ color-scheme:dark
+}
+html,body{background:var(--bg);color:var(--text)}
+body{
+ background:radial-gradient(ellipse at 50% -28%,#252a2b 0,transparent 58%),#0b0d0f;
+ font-family:Inter,"Segoe UI",Arial,sans-serif;letter-spacing:0;line-height:1.5
+}
+header{
+ height:70px;padding:0 clamp(14px,3vw,42px);gap:18px;
+ background:#0b0d0ff2;border-bottom:1px solid #34393a;
+ box-shadow:none;backdrop-filter:blur(18px)
+}
+.brand-header{gap:12px}
+.brand-header .brand-emblem{width:37px;height:37px;filter:grayscale(.45) drop-shadow(0 2px 6px #0008)}
+.brand-header .brand-title{
+ padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+ color:#f1f0e9;font-size:15px;font-weight:850;letter-spacing:2px
+}
+.brand-header .brand-title span{
+ padding:0 0 0 12px;border:0;border-left:1px solid #65645d;border-radius:0;
+ background:transparent;color:var(--accent);font-size:10px;letter-spacing:2px
+}
+.topnote{color:#8f9694;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.menu-button{background:transparent;border:1px solid #3b4141;border-radius:2px;color:#e8e8e2;box-shadow:none}
+.menu-button:hover{background:#202526;border-color:#aaa18d;transform:none}
+#accountBtn{background:transparent;border:1px solid #62543b;color:#e3d2ad;border-radius:2px;box-shadow:none}
+#accountBtn:hover{background:#292319;border-color:var(--accent);transform:none}
+.shell{grid-template-columns:minmax(285px,335px) minmax(0,1fr);height:calc(100vh - 70px)}
+aside{
+ padding:22px 20px;background:#101315;border-right:1px solid #303637;
+ box-shadow:none
+}
+main{background:#0b0e10}
+.tabs{padding:12px 18px;background:#101416;border-bottom:1px solid #303637;gap:7px}
+button{
+ min-height:38px;padding:9px 13px;border:1px solid #3b4242;border-radius:3px;
+ background:#171c1e;color:#e6e7e2;box-shadow:none;font-weight:600;
+ transition:background .16s,border-color .16s,color .16s
+}
+button:hover{background:#252b2c;border-color:#a28b62;box-shadow:none;transform:none}
+button.active,.primary{
+ background:#c5a36a;border-color:#c5a36a;color:#15130f;box-shadow:none
+}
+button.active:hover,.primary:hover{background:#ddbd84;border-color:#ddbd84}
+button.danger,.danger{background:#352426;border-color:#785052;color:#f0dada}
+h2{
+ display:flex;align-items:center;gap:10px;margin:8px 0 16px;
+ color:#e7e5dc;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase
+}
+h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#55564f,transparent)}
+.field{margin-bottom:17px}
+.field label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#a6aaa5}
+input,select,textarea{
+ min-height:42px;padding:10px 12px;background:#0b0f10;border:1px solid #394142;
+ border-radius:2px;color:#efefe9;box-shadow:none
+}
+input::placeholder,textarea::placeholder{color:#727a78}
+input:hover,select:hover,textarea:hover{border-color:#77786e}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #c5a36a22}
+.hint,.small{color:#9ba19e;line-height:1.65}
+.status{padding:12px 13px;border:1px solid #3a4140;border-radius:2px;background:#151a1b;color:#b8bfba}
+.country-list{gap:5px}
+.country{
+ min-height:40px;padding:9px 10px;border:1px solid #303838;border-radius:2px;
+ background:#14191a;box-shadow:none
+}
+.country:hover{background:#202727;border-color:#9c865e;transform:none}
+.country-name{font-size:12px;font-weight:600;letter-spacing:.15px}
+.swatch{border-radius:1px;box-shadow:none}
+.leader-card,.admin-user,.admin-log,.admin-stat,.perm-category{
+ border:1px solid #343c3c;border-radius:2px;background:#151a1b;box-shadow:none
+}
+.leader-card{padding:12px 13px}
+.leader-card strong,.admin-stat strong{color:#eee9dc}
+.leader-card span{color:#9da5a1}
+.admin-dashboard,.perm-panel{background:#111617;border:1px solid #38403f;border-radius:2px;box-shadow:none}
+.admin-stat{background:#171d1e}
+.mapbar{min-height:42px;padding:10px 18px;background:#111719;border-bottom:1px solid #343b3b;color:#b6bcb6;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+#map{background-color:#101719;background-image:radial-gradient(ellipse at 50% 45%,#202c2e 0%,#101719 72%)}
+.leaflet-container{background:#111719}
+.leaflet-control-zoom{border:1px solid #505957!important;border-radius:2px!important;box-shadow:none!important}
+.leaflet-control-zoom a{background:#171e20!important;color:#e9e9e1!important;border-color:#414a48!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#171e20;color:#efefe9;border:1px solid #59605a;box-shadow:var(--shadow)}
+.auth-screen{background:#050707ed;backdrop-filter:blur(12px)}
+.auth-card{
+ background:#121718;border:1px solid #55594f;border-radius:3px;
+ box-shadow:0 25px 80px #000c;padding:28px
+}
+.auth-card h2{font-size:20px;letter-spacing:.5px;text-transform:none;color:#f0eee6}
+.auth-switch{background:#0b1011;border:1px solid #394140;border-radius:2px}
+.auth-switch button{border-radius:1px;box-shadow:none}
+.auth-switch button.active{background:#c5a36a;color:#17130d}
+.nav-overlay{background:#000b;backdrop-filter:blur(5px)}
+.nav-drawer{background:#111718;border-right:1px solid #55594f;box-shadow:15px 0 45px #0009}
+.nav-heading{color:#c5a36a;font-size:10px;letter-spacing:2px}
+.nav-drawer button{text-transform:uppercase;font-size:11px;letter-spacing:1px;border-radius:2px}
+.map-source-note{background:#111718;color:#aeb6b1;border-color:#394140;border-radius:2px}
+@media(min-width:761px){
+ aside{overflow-x:hidden}
+ .shell:not(.occupied-view) aside{box-shadow:none}
+}
+@media(max-width:760px){
+ header{height:64px;padding:0 11px;gap:8px}
+ .brand-header{gap:7px}
+ .brand-header .brand-emblem{width:31px;height:31px}
+ .brand-header .brand-title{font-size:12px;letter-spacing:1.2px}
+ .brand-header .brand-title span{font-size:9px;padding-left:7px;letter-spacing:1px}
+ .topnote{display:none}
+ #accountBtn{padding:8px 9px;font-size:11px}
+ .shell{grid-template-columns:1fr;min-height:calc(100vh - 64px)}
+ aside{padding:15px 13px;background:#101416}
+ .tabs{padding:9px 10px;gap:6px}
+ .tabs button{padding:8px 10px;font-size:11px}
+ #map{min-height:380px}
+ .nav-overlay{top:64px}
+ .auth-card{padding:22px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
 </style></head><body>
 <header><button id="menuBtn" class="menu-button" aria-label="Открыть меню" aria-expanded="false">☰</button><div class="brand brand-header"><span class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" role="img" focusable="false"><defs><linearGradient id="plGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".48" stop-color="#c59a43"/><stop offset="1" stop-color="#f6dc82"/></linearGradient></defs><path d="M60 5 108 33 108 47 M108 73 60 101 12 73 12 33 60 5" fill="none" stroke="url(#plGold)" stroke-width="4.5" stroke-linejoin="round"/><path d="M60 12 101 36 M101 76 60 96 19 72 19 36 60 12" fill="none" stroke="#9e792e" stroke-width="1.5"/><g fill="url(#plGold)" stroke="#b48b39" stroke-width="1"><circle cx="60" cy="35" r="7"/><circle cx="43" cy="42" r="4.5"/><circle cx="77" cy="42" r="4.5"/><path d="M44 50 Q60 42 76 50 L82 58 38 58Z"/><path d="M35 58 H85 V82 H35Z"/><path d="M29 56 H91 V61 H29Z"/><path d="M42 46 L34 39 31 43 39 53Z M78 46 L86 39 89 43 81 53Z"/><path d="M27 58 V83 M93 58 V83" fill="none" stroke="#d7b85f" stroke-width="2.5"/></g></svg></span><span class="brand-title">POLITLAND <span>КАРТА</span></span></div><div class="topnote">Интерактивная политическая карта мира</div><button id="accountBtn">Войти / Аккаунт</button></header><div id="navOverlay" class="nav-overlay hidden"><nav class="nav-drawer"><div class="nav-heading">Разделы PolitLand</div><button id="navMap" type="button">🗺️ Карта</button><button id="navOccupied" type="button">🌐 Занятые страны</button><button id="navClose" type="button" class="nav-close">Закрыть меню</button></nav></div>
 <div class="shell" id="shell"><aside><section id="playerPanel"><h2>Карта</h2><p class="hint">Выбери страну на карте или найди её по названию.</p><div class="field"><label for="playerFilter">Поиск государства</label><input id="playerFilter" placeholder="Например, Германия…"></div><div class="field"><label for="placeSearch">Поиск города или места</label><input id="placeSearch" placeholder="Например, Берлин…"><div id="placeResults" class="country-list"></div></div><div class="field"><label>Слои карты</label><div class="row"><button id="toggleBorders" type="button" class="active">Границы</button><button id="toggleObjects" type="button" class="active">Объекты</button></div><button id="toggleBaseTiles" type="button" class="active" style="width:100%;margin-top:7px">Подложка карты</button></div><div id="playerCountries" class="country-list"></div><div class="status" id="playerStatus">Загрузка карты…</div><h2 style="margin-top:22px">Главы государств</h2><div id="leadersPublic" class="leader-list"><p class="hint">Загрузка списка…</p></div><h2 style="margin-top:22px">Организации и структуры</h2><div id="organizationsPublic" class="leader-list"><p class="hint">Загрузка списка…</p></div></section><section id="editor" class="hidden"><h2>Редактор карты</h2><p class="hint">Выбери страну и включи режим рисования. Обведи её новый участок мышкой или пальцем прямо на карте. Редакторы могут менять и удалять только созданные ими объекты; чужие изменения защищены. Военные объекты ставятся отдельным маркером.</p>
