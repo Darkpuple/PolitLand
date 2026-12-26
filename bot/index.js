@@ -1,7 +1,9 @@
 const { Client, GatewayIntentBits, Partials } = require("discord.js");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const botConfig = require("./config.json");
-const worldMap = require("../assets/geodata/world/world_1914.geojson");
+const worldMap = JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/geodata/world/world_1914.geojson"), "utf8"));
 const russianCountryNames = require("../assets/geodata/world/countries-1914.ru.json");
 
 const {
