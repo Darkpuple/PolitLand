@@ -1,0 +1,14 @@
+{
+  "name": "politland-monorepo",
+  "private": true,
+  "workspaces": [
+    "bot"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node bot/index.js",
+    "test": "npm --workspace bot test"
+  }
+}
