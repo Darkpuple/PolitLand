@@ -319,9 +319,9 @@ const $=id=>document.getElementById(id);
 const politlandFetch=(input,init={})=>{const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(new Error('Тайм-аут запроса к серверу (15 секунд)')),15000);if(init.signal){if(init.signal.aborted)controller.abort(init.signal.reason);else init.signal.addEventListener('abort',()=>controller.abort(init.signal.reason),{once:true})}return fetch(input,{...init,signal:controller.signal}).finally(()=>clearTimeout(timeout))};
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:politlandFetch},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
 const map=L.map('map',{worldCopyJump:true,minZoom:2,preferCanvas:true,attributionControl:true,renderer:L.canvas({padding:0.5})}).setView([22,0],2);
-let baseTiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'© OpenStreetMap contributors · © CARTO'}).addTo(map);
-let tileErrors=0,tileFallbackUsed=false;const activateTileFallback=()=>{if(tileFallbackUsed)return;tileFallbackUsed=true;try{map.removeLayer(baseTiles)}catch{}baseTiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'© OpenStreetMap contributors · © CARTO'}).addTo(map);$('status').textContent='Включена резервная светлая подложка без современных подписей.'};baseTiles.on('tileerror',()=>{if(++tileErrors>=4)activateTileFallback()});
-map.getContainer().style.background='#e8edf0';const sourceNote=L.control({position:'bottomright'});sourceNote.onAdd=()=>{const el=L.DomUtil.create('div','map-source-note');el.textContent='Картографическая подложка без современных подписей · Исторические границы · 1914';return el};sourceNote.addTo(map);
+let baseTiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri · Sources: Esri, HERE, Garmin, OpenStreetMap contributors'}).addTo(map);
+let tileErrors=0,tileFallbackUsed=false;const activateTileFallback=()=>{if(tileFallbackUsed)return;tileFallbackUsed=true;try{map.removeLayer(baseTiles)}catch{}baseTiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri · Sources: Esri, HERE, Garmin, OpenStreetMap contributors'}).addTo(map);$('status').textContent='Включена резервная карта с городскими подписями.'};baseTiles.on('tileerror',()=>{if(++tileErrors>=4)activateTileFallback()});
+map.getContainer().style.background='#a9cfe3';const sourceNote=L.control({position:'bottomright'});sourceNote.onAdd=()=>{const el=L.DomUtil.create('div','map-source-note');el.textContent='Исторические границы и столицы · 1914 · Подложка с географическими названиями';return el};sourceNote.addTo(map);
 let mapResizeFrame=0,lastMapSize='';
 if(typeof ResizeObserver!=='undefined'){
  const mapResizeObserver=new ResizeObserver(()=>{
@@ -472,7 +472,7 @@ const HISTORICAL_CAPITALS=[["Санкт-Петербург / Петроград"
 const historicalCapitalLayer=L.layerGroup().addTo(map);
 let capitalLabelsVisible=null;
 function syncCapitalLabels(){const visible=map.getZoom()>=4;if(capitalLabelsVisible===visible)return;capitalLabelsVisible=visible;historicalCapitalLayer.eachLayer(marker=>{if(visible)marker.openTooltip();else marker.closeTooltip()})}
-function renderHistoricalCapitals(){if(historicalCapitalLayer.getLayers().length)return;HISTORICAL_CAPITALS.forEach(([name,state,lat,lon])=>{const marker=L.marker([lat,lon],{icon:L.divIcon({className:'capital-anchor',html:'',iconSize:[1,1],iconAnchor:[0,0]}),keyboard:true,title:'Столица: '+name,zIndexOffset:1000,interactive:true});marker.bindTooltip(name,{permanent:true,direction:'top',offset:[0,-3],className:'capital-label'});marker.bindPopup('<strong>'+name+'</strong><br>'+state+' · историческая столица 1914 года');historicalCapitalLayer.addLayer(marker)});syncCapitalLabels()}
+function renderHistoricalCapitals(){if(historicalCapitalLayer.getLayers().length)return;HISTORICAL_CAPITALS.forEach(([name,state,lat,lon])=>{const marker=L.marker([lat,lon],{icon:L.divIcon({className:'capital-anchor',html:'<span></span>',iconSize:[8,8],iconAnchor:[4,4]}),keyboard:true,title:'Столица: '+name,zIndexOffset:1000,interactive:true});marker.bindTooltip(name,{permanent:true,direction:'top',offset:[0,-5],className:'capital-label'});marker.bindPopup('<strong>'+name+'</strong><br>'+state+' · историческая столица 1914 года');historicalCapitalLayer.addLayer(marker)});syncCapitalLabels()}
 map.on('zoomend',syncCapitalLabels);
 function renderMapNow(){
  renderHistoricalCapitals();
@@ -769,4 +769,9 @@ sb.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;setT
 <style>
 /* Minimal historic capital labels: names only, no star badges */
 .capital-anchor{background:transparent!important;border:0!important;pointer-events:none!important}.capital-label{background:transparent!important;border:0!important;border-radius:0!important;color:#182536!important;font:600 12px/1.2 system-ui,-apple-system,sans-serif!important;letter-spacing:.1px;padding:0!important;box-shadow:none!important;text-shadow:-1px -1px 0 #f7f4e9,1px -1px 0 #f7f4e9,-1px 1px 0 #f7f4e9,1px 1px 0 #f7f4e9,0 0 4px #f7f4e9!important;white-space:nowrap}.capital-label:before{display:none!important}
+</style>
+
+<style>
+/* Minimal capital dots and restrained labels */
+.capital-anchor{background:transparent!important;border:0!important}.capital-anchor span{display:block;width:8px;height:8px;border-radius:50%;background:#d93636;border:1px solid #fff;box-shadow:0 0 0 1px #8e2020,0 1px 3px #0007}.capital-label{background:rgba(255,255,255,.82)!important;border:0!important;border-radius:3px!important;color:#263746!important;font:500 11px/1.2 system-ui,-apple-system,sans-serif!important;padding:2px 4px!important;box-shadow:0 1px 3px #0003!important;text-shadow:none!important;white-space:nowrap}.capital-label:before{display:none!important}
 </style>
