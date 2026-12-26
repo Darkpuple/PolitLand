@@ -472,7 +472,7 @@ const HISTORICAL_CAPITALS=[["Санкт-Петербург / Петроград"
 const historicalCapitalLayer=L.layerGroup().addTo(map);
 let capitalLabelsVisible=null;
 function syncCapitalLabels(){const visible=map.getZoom()>=4;if(capitalLabelsVisible===visible)return;capitalLabelsVisible=visible;historicalCapitalLayer.eachLayer(marker=>{if(visible)marker.openTooltip();else marker.closeTooltip()})}
-function renderHistoricalCapitals(){if(historicalCapitalLayer.getLayers().length)return;HISTORICAL_CAPITALS.forEach(([name,state,lat,lon])=>{const marker=L.marker([lat,lon],{icon:cityIcon(true),keyboard:true,title:'Столица: '+name,zIndexOffset:1000,interactive:true});marker.bindTooltip(name,{permanent:true,direction:'right',offset:[13,0],className:'capital-label'});marker.bindPopup('<strong>'+name+'</strong><br>'+state+' · историческая столица 1914 года');historicalCapitalLayer.addLayer(marker)});syncCapitalLabels()}
+function renderHistoricalCapitals(){if(historicalCapitalLayer.getLayers().length)return;HISTORICAL_CAPITALS.forEach(([name,state,lat,lon])=>{const marker=L.marker([lat,lon],{icon:L.divIcon({className:'capital-anchor',html:'',iconSize:[1,1],iconAnchor:[0,0]}),keyboard:true,title:'Столица: '+name,zIndexOffset:1000,interactive:true});marker.bindTooltip(name,{permanent:true,direction:'top',offset:[0,-3],className:'capital-label'});marker.bindPopup('<strong>'+name+'</strong><br>'+state+' · историческая столица 1914 года');historicalCapitalLayer.addLayer(marker)});syncCapitalLabels()}
 map.on('zoomend',syncCapitalLabels);
 function renderMapNow(){
  renderHistoricalCapitals();
@@ -766,3 +766,7 @@ window.addEventListener('offline',()=>{$('status').textContent='Нет подк�
 sb.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;setTimeout(refreshAuth,0)});setAuthMode('login');$('leadersPublic').textContent='Войдите в аккаунт, чтобы открыть данные.';$('organizationsPublic').textContent='Войдите в аккаунт, чтобы открыть данные.';$('closeAuth').classList.add('hidden');refreshAuth().catch(error=>{console.error('PolitLand auth initialization:',error);$('authStatus').textContent='Не удалось проверить сессию: '+(error?.message||'ошибка')});
 })();
 </script></body></html>
+<style>
+/* Minimal historic capital labels: names only, no star badges */
+.capital-anchor{background:transparent!important;border:0!important;pointer-events:none!important}.capital-label{background:transparent!important;border:0!important;border-radius:0!important;color:#182536!important;font:600 12px/1.2 system-ui,-apple-system,sans-serif!important;letter-spacing:.1px;padding:0!important;box-shadow:none!important;text-shadow:-1px -1px 0 #f7f4e9,1px -1px 0 #f7f4e9,-1px 1px 0 #f7f4e9,1px 1px 0 #f7f4e9,0 0 4px #f7f4e9!important;white-space:nowrap}.capital-label:before{display:none!important}
+</style>
