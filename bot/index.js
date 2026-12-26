@@ -33,7 +33,6 @@ const COUNTRIES = [...new Set(
   name: key,
   ru: russianCountryNames[key] || key
 }));
-const norm
 const norm = value => String(value || "").normalize("NFKC").toLocaleLowerCase("ru")
   .replace(/[’']/g, "").replace(/[ё]/g, "е").replace(/[–—]/g, "-")
   .replace(/\s+/g, " ").trim();
