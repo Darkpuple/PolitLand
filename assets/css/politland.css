@@ -1,0 +1,347 @@
+.auth-screen{position:fixed;inset:0;z-index:3000;background:rgba(5,9,15,.94);display:grid;place-items:center;padding:18px}.auth-card{width:min(100%,390px);padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 70px #0008}.auth-card h2{margin:22px 0 16px}.auth-close{width:100%;margin-top:12px;background:transparent}.auth-screen.hidden{display:none!important}:root{color-scheme:dark;--bg:#0d1119;--panel:#151c28;--panel2:#1b2533;--line:#293548;--text:#e8eef8;--muted:#91a0b5;--accent:#69a7ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}.map-source-note{padding:4px 7px;background:#111b29cc;color:#9eafc4;border:1px solid #293548;border-radius:5px;font:10px system-ui}header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#111722}.brand{font-weight:850;letter-spacing:1.6px}.brand span{color:var(--accent)}.topnote{color:var(--muted);font-size:12px}.shell{display:grid;grid-template-columns:310px 1fr;height:calc(100vh - 64px);min-height:520px}aside{padding:18px;background:var(--panel);border-right:1px solid var(--line);overflow:auto}main{min-width:0;display:flex;flex-direction:column}.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;background:#111722;border-bottom:1px solid var(--line)}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit}button:hover{border-color:#58749c}button.active{background:#203b5e;border-color:#477fbe}.primary{background:#24558b;border-color:#3979bc}h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#aab8ca;margin:4px 0 12px}.field{margin-bottom:14px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0f1621;color:var(--text);font:inherit}input[type=color]{height:40px;padding:4px}.hint{font-size:12px;color:var(--muted);margin:8px 0 16px}.row{display:flex;gap:8px}.row>*{flex:1}.country-list{display:flex;flex-direction:column;gap:6px;margin-top:12px}.country{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#111925;cursor:pointer}.swatch{width:13px;height:13px;border-radius:4px;flex:none}.country-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.small{font-size:11px;color:var(--muted)}.status{margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px}.hidden{display:none!important}#map{height:100%;width:100%;background:#0b1522;background-image:radial-gradient(ellipse at 50% 45%,#132438 0%,#0b1522 72%)}.mapbar{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;color:var(--muted);font-size:12px;background:#111722;border-bottom:1px solid var(--line)}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#172231;color:var(--text)}@media(max-width:760px){.shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:calc(100vh - 64px)}aside{border-right:0;border-bottom:1px solid var(--line);max-height:42vh}.topnote{display:none}#map{height:58vh;min-height:360px}header{padding:0 14px}}
+
+/* PolitLand Map refresh */#country{display:none!important}
+:root{--bg:#080d18;--panel:#101a2b;--panel2:#17243a;--line:#263954;--text:#edf4ff;--muted:#91a4bf;--accent:#70aaff;--accent2:#8b7cff}
+body{background:radial-gradient(ellipse at 12% 0%,#142642 0,transparent 36%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;letter-spacing:.01em}
+header{height:72px;padding:0 clamp(14px,3vw,34px);background:#0b1423eF;backdrop-filter:blur(18px);border-bottom:1px solid #2b3d58}
+.brand{font-size:19px;letter-spacing:-.5px}.brand span{color:#8eafff}
+.shell{grid-template-columns:minmax(285px,340px) 1fr;height:calc(100vh - 72px)}
+aside{background:#0e1929ed;border-right:1px solid #263954;padding:22px}
+.tabs{background:#0b1423;padding:12px 18px;gap:9px}
+button{border-radius:11px;padding:10px 14px;transition:background .18s,border-color .18s,transform .18s}
+button:hover{border-color:#6d93ca;transform:translateY(-1px)}
+button.active,.primary{background:linear-gradient(135deg,#315f9d,#554e9b);border-color:#638bd1}
+input,select{border-radius:11px;background:#0a1423;border-color:#2a3c58;padding:12px}
+input:focus,select:focus{outline:2px solid #70aaff55;border-color:#70aaff}
+h2{font-size:12px;letter-spacing:1.3px;color:#b9c9df}
+.hint,.small{line-height:1.55}.status{border-radius:12px;background:#121f32}
+.country{border-radius:11px;background:#111e31;border-color:#263954}
+.mapbar{background:#0d1929;padding:11px 18px}
+.auth-screen{background:#050a14dd;backdrop-filter:blur(14px)}
+.auth-card{border-radius:22px;background:linear-gradient(155deg,#17263d,#0d1728);border:1px solid #344d70;padding:28px;box-shadow:0 28px 90px #0009}
+.auth-card h2{font-size:23px;text-transform:none;letter-spacing:-.5px;color:#f0f5ff;margin:8px 0 20px}
+.eyebrow{font-size:10px;letter-spacing:1.7px;color:#8da9d1;margin:24px 0 0}
+.auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;padding:5px;border:1px solid #293d59;border-radius:13px;background:#0a1423}
+.auth-switch button{border:0;background:transparent}.auth-switch button.active{background:#263e61}
+.auth-submit{width:100%;margin-top:4px;padding:12px}
+.auth-close{width:100%;margin-top:10px;background:transparent}
+.leader-list{display:grid;gap:8px}.leader-card{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#111e31}.leader-card strong{display:block}.leader-card span{font-size:12px;color:var(--muted)}
+@media(max-width:760px){.shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:calc(100vh - 72px)}aside{max-height:40vh;padding:15px}.topnote{display:none}#map{height:60vh;min-height:380px}header{height:64px}.auth-card{padding:22px}}
+
+.danger{background:#542b35;border-color:#8a4655}.danger:hover{border-color:#e17b8d}.admin-wrap{display:grid;gap:12px}.admin-user,.admin-log{padding:12px;border:1px solid var(--line);border-radius:11px;background:#111e31}.admin-user{display:grid;grid-template-columns:minmax(0,1fr) 135px;gap:8px;align-items:center}.admin-user strong,.admin-user span{display:block;overflow-wrap:anywhere}.admin-user span,.admin-log small{color:var(--muted);font-size:11px}.admin-log{font-size:12px}.admin-log strong{color:#c9dcf7}.perm-panel{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0d1828}.perm-panel input,.perm-panel select{padding:9px}.perm-category{border:1px solid var(--line);border-radius:9px;background:#111e31;overflow:hidden}.perm-category summary{padding:9px;cursor:pointer;font-weight:700}.perm-category-body{padding:0 10px 9px}.perm-item{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px}.perm-item input{width:auto}.perm-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-actions{display:flex;gap:8px;flex-wrap:wrap}.admin-count{color:var(--muted);font-size:12px}.admin-dashboard{display:grid;gap:10px;padding:12px;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:#0d1828}.admin-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.admin-dashboard-head button,.admin-actions button{padding:7px 10px;font-size:12px}.admin-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-stat{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:#111e31}.admin-stat span{display:block;color:var(--muted);font-size:11px}.admin-stat strong{display:block;margin-top:4px;font-size:21px}.admin-dashboard-foot{color:var(--muted);font-size:11px}@media(min-width:1000px){.admin-stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+ .military-map-icon{background:transparent;border:0}.military-map-icon span{display:grid;place-items:center;width:29px;height:29px;border:2px solid #f3c96b;border-radius:8px;background:#17283deF;color:#ffe19a;font:bold 13px system-ui;box-shadow:0 2px 8px #0009}.city-marker,.city-capital{background:transparent;border:0}.city-marker span,.city-capital span{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#16283b;border:2px solid #9cc7ff;color:#dcecff;font:bold 13px system-ui;box-shadow:0 2px 7px #0009}.city-capital span{width:27px;height:27px;border-color:#ffd36b;color:#ffd36b;font-size:17px}.capital-label{background:#111c2c;border:1px solid #e6bd63;border-radius:5px;color:#ffe4a0;font-weight:700;font-size:11px;padding:3px 6px;box-shadow:0 2px 7px #0009}.capital-label:before{display:none}.leaflet-container{background:#172536}
+.menu-button{font-size:23px;min-width:44px;padding:7px 11px;background:#17243a;border-color:#354c6d}.nav-overlay{position:fixed;inset:72px 0 0;z-index:2500;background:#020713aa;backdrop-filter:blur(4px)}.nav-overlay.hidden{display:none!important}.nav-drawer{width:min(330px,86vw);height:100%;padding:20px;background:#101a2b;border-right:1px solid #354c6d;box-shadow:18px 0 50px #0008;display:flex;flex-direction:column;gap:10px}.nav-heading{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#91a4bf;margin:5px 0 12px}.nav-drawer button{text-align:left;padding:14px;font-size:15px}.nav-drawer .nav-close{margin-top:auto;text-align:center}.shell.occupied-view{grid-template-columns:1fr!important}.shell.occupied-view>aside{display:none}.shell.occupied-view #map{height:calc(100vh - 72px);min-height:500px}.shell.occupied-view main{height:calc(100vh - 72px)}@media(max-width:760px){.nav-overlay{top:64px}.shell.occupied-view #map{height:calc(100vh - 110px);min-height:420px}.shell.occupied-view main{height:calc(100vh - 64px)}header{gap:10px}.brand{white-space:nowrap}}
+/* PolitLand — unified interface redesign */
+:root{--bg:#080f1c;--panel:#101c2d;--panel2:#17263b;--line:#293e5b;--text:#edf4ff;--muted:#9aacc5;--accent:#79b2ff;--accent2:#a08bff;--surface:#0c1727;--good:#75d6b0;--shadow:0 16px 42px #02081455}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 8% -10%,#1a3458 0,transparent 34%),radial-gradient(ellipse at 100% 0%,#201d46 0,transparent 28%),var(--bg);color:var(--text);font-size:14px;line-height:1.55}
+*{scrollbar-color:#385273 #0b1524;scrollbar-width:thin}
+header{height:70px;position:relative;z-index:1200;gap:14px;padding:0 clamp(14px,3vw,38px);background:#0b1525eF;border-bottom:1px solid #2b4261;box-shadow:0 8px 28px #02081430}
+.brand{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:850;letter-spacing:-.7px}.brand:before{content:"P";display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#4d8fe0,#7a68d7);color:white;font-size:18px;box-shadow:0 5px 16px #477ed655}.brand span{font-size:12px;letter-spacing:.5px;padding:4px 8px;border:1px solid #38577d;border-radius:7px;background:#172a44}
+.topnote{margin-left:auto;margin-right:auto;font-size:12px;letter-spacing:.2px}
+.shell{grid-template-columns:minmax(290px,350px) minmax(0,1fr);height:calc(100vh - 70px)}
+aside{padding:22px 18px;background:linear-gradient(180deg,#101d30f5,#0d192af5);border-right:1px solid #2b405e;box-shadow:8px 0 30px #02081420}
+main{background:#0a1422}
+.tabs{position:relative;z-index:500;align-items:center;padding:13px 18px;background:#0d1929;border-bottom:1px solid #293e5b;gap:8px}
+button{min-height:38px;border:1px solid #304765;border-radius:10px;background:linear-gradient(180deg,#1b2b42,#152338);color:#eaf2ff;padding:9px 14px;font-weight:600;letter-spacing:.05px;box-shadow:0 2px 6px #02081425;transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
+button:hover{background:#243a58;border-color:#6e9bd2;transform:translateY(-1px);box-shadow:0 5px 14px #02081455}
+button:active{transform:translateY(0)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #82b8ff;outline-offset:2px}
+button.active,.primary{background:linear-gradient(135deg,#326bb0,#6258ae);border-color:#779de1;color:#fff;box-shadow:0 5px 16px #355d9a40}
+button.danger,.danger{background:linear-gradient(135deg,#542b3b,#3b2435);border-color:#925268}
+h2{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:1.15px;color:#c5d6ec;margin:5px 0 14px}
+h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#385273,transparent)}
+.field{margin-bottom:16px}.field label{font-size:11px;font-weight:700;letter-spacing:.25px;color:#aabbd2;margin-bottom:7px}
+input,select,textarea{width:100%;min-height:41px;padding:10px 12px;border:1px solid #304765;border-radius:10px;background:#091525;color:var(--text);font:inherit;box-shadow:inset 0 1px 3px #02081435}
+input::placeholder,textarea::placeholder{color:#7186a2}input:focus,select:focus,textarea:focus{outline:none;border-color:#79adf2;box-shadow:0 0 0 3px #70aaff20}
+input[type=checkbox]{accent-color:#79adf2}input[type=color]{min-height:42px}
+.hint,.small{color:#9aacc5;line-height:1.6}.hint{font-size:12px}.status{margin-top:14px;padding:12px 13px;border:1px solid #2c4565;border-radius:11px;background:#122139;color:#a9bdd7;line-height:1.5}
+.country-list{gap:7px}.country{padding:10px 11px;min-height:42px;border:1px solid #293f5d;border-radius:10px;background:linear-gradient(110deg,#14243a,#101d30);transition:border-color .15s,background .15s,transform .15s}
+.country:hover{border-color:#6e9bd2;background:#1a2e49;transform:translateX(2px)}
+.swatch{width:15px;height:15px;border-radius:5px;box-shadow:0 0 0 2px #ffffff18}
+.country-name{font-size:13px;font-weight:600}
+.leader-list{gap:9px}.leader-card{padding:13px 14px;border:1px solid #2b4261;border-radius:12px;background:linear-gradient(145deg,#15263d,#101c2e);box-shadow:0 5px 15px #02081425}.leader-card strong{font-size:13px;color:#eef5ff;margin-bottom:3px}.leader-card span{font-size:11px;color:#9eb2cc}
+.mapbar{min-height:42px;padding:10px 18px;background:#101d30;border-bottom:1px solid #2b4261;color:#a9bdd7;font-weight:600;letter-spacing:.15px}
+#map{flex:1;min-height:420px;height:auto;background-color:#0a1626;background-image:radial-gradient(ellipse at 50% 45%,#1b3551 0%,#0a1626 72%)}
+.leaflet-container{font-family:inherit}.leaflet-control-zoom a{background:#14243a!important;color:#eaf2ff!important;border-color:#385273!important}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#14243a;color:#edf4ff;border:1px solid #385273;box-shadow:var(--shadow)}.leaflet-popup-content{line-height:1.5}
+.auth-screen{background:#030916d9;backdrop-filter:blur(16px)}.auth-card{width:min(100%,420px);padding:30px;background:linear-gradient(155deg,#1a2d49,#0d192b 70%);border:1px solid #3b5678;border-radius:22px;box-shadow:0 30px 100px #000b}.auth-card h2{font-size:23px;letter-spacing:-.5px;text-transform:none;color:#f2f6ff}.auth-card h2:after{display:none}.auth-switch{border-radius:12px}.auth-switch button{box-shadow:none}
+.admin-wrap{gap:10px}.admin-user,.admin-log,.admin-stat,.perm-category{border-color:#2b4261;background:linear-gradient(145deg,#15263d,#101c2e);border-radius:12px}.admin-user{padding:13px}.admin-log{padding:13px}.admin-dashboard{padding:14px;border-color:#304a6b;border-radius:14px;background:linear-gradient(145deg,#142640,#0e1a2b)}.admin-stat{padding:12px}.admin-stat strong{font-size:23px;color:#eaf3ff}.perm-panel{padding:12px;border-color:#304765;border-radius:13px;background:#0c1829}.perm-category summary{padding:11px}.perm-category-body{padding:2px 12px 12px}.perm-item{padding:7px 0;border-bottom:1px solid #263a54}
+.menu-button{display:grid;place-items:center;width:42px;height:42px;padding:0;font-size:21px;border-radius:12px;background:#172a43}.nav-overlay{background:#020814b8;backdrop-filter:blur(5px)}.nav-drawer{padding:22px;background:linear-gradient(180deg,#14243a,#0d192a);border-right:1px solid #385273}.nav-heading{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#9db6d5}.nav-drawer button{border-radius:12px}
+#playerPanel,#editor,#adminPanel{padding-bottom:18px}
+@media(min-width:761px){aside{max-height:100%;overscroll-behavior:contain}.shell:not(.occupied-view) aside{box-shadow:8px 0 28px #02081422}}
+@media(max-width:760px){header{height:64px;padding:0 12px;gap:9px}.brand{font-size:17px;gap:7px}.brand:before{width:30px;height:30px}.brand span{font-size:10px}.shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:calc(100vh - 64px)}aside{max-height:none;padding:15px 13px;border-right:0;border-bottom:1px solid #2b4261}.tabs{position:sticky;top:0;padding:10px 12px;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}.tabs button{flex:none;min-height:36px;padding:8px 11px;font-size:12px}#map{height:58vh;min-height:360px}.mapbar{padding:9px 12px}.topnote{display:none}.admin-user{grid-template-columns:minmax(0,1fr) 112px}.auth-card{padding:23px 20px}.shell.occupied-view #map{height:calc(100vh - 104px);min-height:380px}.shell.occupied-view main{height:calc(100vh - 64px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* PolitLand modern visual layer */
+:root{--bg:#070b14;--panel:#0d1625;--panel2:#142238;--line:#243650;--text:#f2f6ff;--muted:#91a4bd;--accent:#8abaff;--accent2:#a99aff}
+body{background:radial-gradient(900px 520px at 5% -12%,#23466d55,transparent 65%),radial-gradient(760px 480px at 100% 0%,#51418a30,transparent 62%),#070b14;letter-spacing:0}
+header{height:68px;background:#0a1220e8;border-bottom:1px solid #263a55;box-shadow:0 10px 35px #02050b66;backdrop-filter:blur(22px)}
+.brand{font-size:19px;font-weight:800;letter-spacing:-.8px}.brand:before{border-radius:12px;background:linear-gradient(145deg,#65b5ff,#7966e8);box-shadow:0 6px 22px #578de955}.brand span{background:#15243a;border-color:#314a6b;color:#b8d5ff}
+.shell{grid-template-columns:minmax(300px,360px) minmax(0,1fr)}
+aside{background:linear-gradient(180deg,#0d1828f5,#0a1422f5);border-right:1px solid #263a55;padding:22px 19px}
+.tabs{background:#0b1422;padding:12px 18px;border-bottom:1px solid #263a55}
+button{border:1px solid #2a405e;background:#142238;color:#eaf2ff;border-radius:12px;min-height:40px;padding:9px 15px;font-weight:650;box-shadow:0 2px 8px #0002;transition:all .18s ease}
+button:hover{background:#1d3452;border-color:#6594cb;box-shadow:0 7px 20px #0004;transform:translateY(-1px)}
+button.active,.primary{background:linear-gradient(120deg,#397bc0,#6a61c2);border-color:#82a8ed;box-shadow:0 7px 20px #416db044}
+h2{font-size:11px;letter-spacing:1.35px;font-weight:850;color:#c5d6ec;margin:7px 0 15px}
+.field{margin-bottom:17px}.field label{font-size:11px;color:#a8bad2;font-weight:750}
+input,select,textarea{background:#091321;border:1px solid #2a405e;border-radius:11px;min-height:43px;padding:11px 13px;color:#f2f6ff;box-shadow:inset 0 1px 2px #0003}
+input:hover,select:hover,textarea:hover{border-color:#496b94}input:focus,select:focus,textarea:focus{border-color:#82baff;box-shadow:0 0 0 3px #79b4ff22}
+.hint,.small{color:#93a8c3}
+.status{background:linear-gradient(120deg,#12243a,#101d30);border:1px solid #2e4969;border-radius:13px;padding:13px 14px}
+.country{background:linear-gradient(110deg,#14243a,#101c2d);border:1px solid #263d5a;border-radius:12px;padding:10px 12px;min-height:44px}
+.country:hover{background:#1a304b;border-color:#6596cb}
+.country-name{font-weight:650}.swatch{border-radius:5px;box-shadow:0 0 0 3px #ffffff12}
+.leader-card{background:linear-gradient(145deg,#162943,#101b2c);border:1px solid #2c4565;border-radius:14px;padding:14px;box-shadow:0 8px 24px #0002}
+.leader-card strong{font-size:13px}.leader-card span{color:#a1b5ce}
+.mapbar{background:#0e1b2d;border-bottom:1px solid #2b4260;color:#b5c7df}
+#map{background-color:#081322;background-image:radial-gradient(ellipse at 50% 40%,#1b3854,#091522 75%)}
+.leaflet-control-zoom{border:1px solid #3a5575!important;border-radius:12px!important;overflow:hidden;box-shadow:0 8px 24px #0005!important}.leaflet-control-zoom a{width:34px!important;height:34px!important;line-height:34px!important;background:#102039!important;color:#eaf3ff!important;border-color:#304967!important}
+.leaflet-popup-content-wrapper{border-radius:13px}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#13243a;border:1px solid #3b5677}
+.admin-dashboard,.perm-panel{background:linear-gradient(145deg,#12243a,#0c1727);border:1px solid #2b4565;border-radius:15px;box-shadow:0 8px 25px #0002}
+.admin-stat,.admin-user,.admin-log,.perm-category{background:#122139;border:1px solid #2a4261;border-radius:12px}
+.admin-stat strong{font-size:24px;letter-spacing:-.7px}
+.auth-screen{background:#030712e8;backdrop-filter:blur(18px)}.auth-card{background:linear-gradient(155deg,#1a2e4a,#0b1728 78%);border:1px solid #3b5a7d;border-radius:24px;box-shadow:0 30px 100px #000b}
+.nav-overlay{background:#020711c7;backdrop-filter:blur(8px)}.nav-drawer{background:linear-gradient(180deg,#142640,#0a1525);border-color:#385575}
+#playerPanel,#editor,#adminPanel{max-width:100%}
+@media(min-width:761px){aside{box-shadow:10px 0 30px #0002}.shell:not(.occupied-view) aside{overflow-x:hidden}}
+@media(max-width:760px){header{height:64px}.shell{grid-template-columns:1fr;min-height:calc(100vh - 64px)}aside{padding:16px 13px}.tabs{gap:7px;padding:10px 12px}.tabs button{border-radius:10px;padding:8px 12px}.country{min-height:43px}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){button,.country{transition:none!important}}
+
+/* PolitLand identity — black & gold, based on the project emblem */
+:root{--bg:#080806;--panel:#11100c;--panel2:#1b1912;--line:#4a3b1c;--text:#f4ead0;--muted:#b6a47a;--accent:#d7b45b;--accent2:#f0d47b;--surface:#0d0c09;--shadow:0 18px 48px #0009}
+html,body{background:#080806;color:#f4ead0}
+body{background:radial-gradient(ellipse at 50% -18%,#4a371522,transparent 58%),#080806}
+header{background:#080806f2;border-bottom:1px solid #6b5428;box-shadow:0 8px 32px #0009}
+.brand{display:flex;align-items:center;gap:11px;font-size:0;letter-spacing:0;white-space:nowrap}
+.brand:before{display:none}
+.brand-emblem{position:relative;display:grid;place-items:center;width:39px;height:39px;flex:none;color:#f0d47b;background:linear-gradient(145deg,#e9cf79,#9d762c);clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%);filter:drop-shadow(0 3px 8px #c59a3d44)}
+.brand-emblem:before{content:"";position:absolute;inset:3px;background:#090806;clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%)}
+.brand-emblem i{position:relative;z-index:1;font-style:normal;font-size:23px;line-height:1;color:#e5c46b}
+.brand-word{font-size:20px;font-weight:900;letter-spacing:1.6px;color:#d9b85f;text-shadow:0 0 18px #b58b3b22}
+.brand-section{font-size:10px;letter-spacing:1.1px;padding:4px 8px;border:1px solid #71582a;border-radius:6px;background:#211a0d;color:#e8ce83}
+.topnote{color:#aa9870}
+aside{background:linear-gradient(180deg,#14120d,#0d0c09);border-color:#49391b}
+main{background:#0b0a07}
+.tabs,.mapbar{background:#11100b;border-color:#49391b;color:#c5b486}
+button{background:linear-gradient(180deg,#282113,#1a160d);border:1px solid #59451e;color:#f2e4bd;box-shadow:0 2px 8px #0006}
+button:hover{background:#382b13;border-color:#d0aa50;box-shadow:0 6px 18px #0008}
+button.active,.primary{background:linear-gradient(125deg,#a77b2b,#d6b65d);border-color:#f0d47b;color:#171106;box-shadow:0 6px 20px #9a712d33}
+h2{color:#e0c77f}h2:after{background:linear-gradient(90deg,#80632c,transparent)}
+input,select,textarea{background:#0b0a07;border-color:#51401f;color:#f4ead0}
+input::placeholder,textarea::placeholder{color:#8e805e}
+input:hover,select:hover,textarea:hover{border-color:#a9863f}
+input:focus,select:focus,textarea:focus{border-color:#dfbd65;box-shadow:0 0 0 3px #d5ad4a24}
+.hint,.small,.field label{color:#b4a47b}
+.status{background:linear-gradient(120deg,#211a0d,#15120b);border-color:#624b20;color:#d0bd8e}
+.country{background:linear-gradient(110deg,#211b10,#15120b);border-color:#4d3b1b}
+.country:hover{background:#302411;border-color:#c49b45}
+.swatch{box-shadow:0 0 0 2px #e6c46b33}
+.leader-card,.admin-user,.admin-log,.admin-stat,.perm-category{background:linear-gradient(145deg,#211b10,#141109);border-color:#51401f}
+.admin-dashboard,.perm-panel{background:#141109;border-color:#60491e}
+.admin-stat strong,.leader-card strong{color:#f3dfaa}
+.auth-screen{background:#020201e8}
+.auth-card{background:linear-gradient(155deg,#211a0d,#0e0c08 75%);border-color:#80612b;box-shadow:0 30px 100px #000d}
+.auth-card h2{color:#f2dfaa}
+.auth-switch{background:#0d0b07;border-color:#59451e}
+.auth-switch button.active{background:#493515;color:#f6df9e}
+.menu-button{background:#211a0d;border-color:#71582a;color:#e9cf79}
+.nav-overlay{background:#000b}
+.nav-drawer{background:linear-gradient(180deg,#1b160c,#0d0b07);border-color:#6a5124}
+.nav-heading{color:#c7a95c}
+#map{background-color:#0b0a07;background-image:radial-gradient(ellipse at 50% 45%,#292012 0%,#0b0a07 72%)}
+.leaflet-container{background:#15120b}
+.leaflet-control-zoom a{background:#211a0d!important;color:#f1dfb2!important;border-color:#765b28!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#211a0d;color:#f4ead0;border-color:#765b28}
+@media(max-width:760px){.brand-word{font-size:17px;letter-spacing:1px}.brand-emblem{width:34px;height:34px}.brand-section{font-size:9px}.topnote{display:none}}
+
+/* Unified PolitLand header lockup */
+.brand-header{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.brand-header .brand-emblem{width:42px;height:42px;filter:drop-shadow(0 3px 9px #c59a3d55)}
+.brand-header .brand-emblem i{font-size:24px}
+.brand-header .brand-title{display:inline-flex;align-items:center;gap:12px;padding:8px 15px;border:1px solid #4779b5;border-radius:10px;background:linear-gradient(180deg,#172b46,#102039);box-shadow:inset 0 1px #8ab8ed22,0 5px 16px #07132666;color:#dceaff;font-size:16px;font-weight:900;letter-spacing:1.15px;line-height:1}
+.brand-header .brand-title span{padding-left:12px;border-left:1px solid #52749b;color:#9fc8ff}
+@media(max-width:760px){.brand-header{gap:8px}.brand-header .brand-emblem{width:34px;height:34px}.brand-header .brand-emblem i{font-size:20px}.brand-header .brand-title{gap:8px;padding:8px 10px;font-size:13px;letter-spacing:.7px}.brand-header .brand-title span{padding-left:8px}}
+
+/* Gold PolitLand emblem artwork */
+.brand-header .brand-emblem{background:none;clip-path:none;filter:drop-shadow(0 3px 8px #c59a3d55)}
+.brand-header .brand-emblem:before{display:none}
+.brand-header .brand-emblem svg{position:relative;z-index:1;width:100%;height:100%;display:block;overflow:visible}
+
+/* PolitLand editorial strategy interface — inspired by politland.mcserver.dev */
+:root{
+ --bg:#0b0d0f;--panel:#111416;--panel2:#191d20;--line:#303638;
+ --text:#f0f0eb;--muted:#a0a5a3;--accent:#c5a36a;--accent2:#e0c58f;
+ --surface:#0e1113;--shadow:0 18px 55px #0009;
+ color-scheme:dark
+}
+html,body{background:var(--bg);color:var(--text)}
+body{
+ background:radial-gradient(ellipse at 50% -28%,#252a2b 0,transparent 58%),#0b0d0f;
+ font-family:Inter,"Segoe UI",Arial,sans-serif;letter-spacing:0;line-height:1.5
+}
+header{
+ height:70px;padding:0 clamp(14px,3vw,42px);gap:18px;
+ background:#0b0d0ff2;border-bottom:1px solid #34393a;
+ box-shadow:none;backdrop-filter:blur(18px)
+}
+.brand-header{gap:12px}
+.brand-header .brand-emblem{width:37px;height:37px;filter:grayscale(.45) drop-shadow(0 2px 6px #0008)}
+.brand-header .brand-title{
+ padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+ color:#f1f0e9;font-size:15px;font-weight:850;letter-spacing:2px
+}
+.brand-header .brand-title span{
+ padding:0 0 0 12px;border:0;border-left:1px solid #65645d;border-radius:0;
+ background:transparent;color:var(--accent);font-size:10px;letter-spacing:2px
+}
+.topnote{color:#8f9694;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.menu-button{background:transparent;border:1px solid #3b4141;border-radius:2px;color:#e8e8e2;box-shadow:none}
+.menu-button:hover{background:#202526;border-color:#aaa18d;transform:none}
+#accountBtn{background:transparent;border:1px solid #62543b;color:#e3d2ad;border-radius:2px;box-shadow:none}
+#accountBtn:hover{background:#292319;border-color:var(--accent);transform:none}
+.shell{grid-template-columns:minmax(285px,335px) minmax(0,1fr);height:calc(100vh - 70px)}
+aside{
+ padding:22px 20px;background:#101315;border-right:1px solid #303637;
+ box-shadow:none
+}
+main{background:#0b0e10}
+.tabs{padding:12px 18px;background:#101416;border-bottom:1px solid #303637;gap:7px}
+button{
+ min-height:38px;padding:9px 13px;border:1px solid #3b4242;border-radius:3px;
+ background:#171c1e;color:#e6e7e2;box-shadow:none;font-weight:600;
+ transition:background .16s,border-color .16s,color .16s
+}
+button:hover{background:#252b2c;border-color:#a28b62;box-shadow:none;transform:none}
+button.active,.primary{
+ background:#c5a36a;border-color:#c5a36a;color:#15130f;box-shadow:none
+}
+button.active:hover,.primary:hover{background:#ddbd84;border-color:#ddbd84}
+button.danger,.danger{background:#352426;border-color:#785052;color:#f0dada}
+h2{
+ display:flex;align-items:center;gap:10px;margin:8px 0 16px;
+ color:#e7e5dc;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase
+}
+h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#55564f,transparent)}
+.field{margin-bottom:17px}
+.field label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#a6aaa5}
+input,select,textarea{
+ min-height:42px;padding:10px 12px;background:#0b0f10;border:1px solid #394142;
+ border-radius:2px;color:#efefe9;box-shadow:none
+}
+input::placeholder,textarea::placeholder{color:#727a78}
+input:hover,select:hover,textarea:hover{border-color:#77786e}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #c5a36a22}
+.hint,.small{color:#9ba19e;line-height:1.65}
+.status{padding:12px 13px;border:1px solid #3a4140;border-radius:2px;background:#151a1b;color:#b8bfba}
+.country-list{gap:5px}
+.country{
+ min-height:40px;padding:9px 10px;border:1px solid #303838;border-radius:2px;
+ background:#14191a;box-shadow:none
+}
+.country:hover{background:#202727;border-color:#9c865e;transform:none}
+.country-name{font-size:12px;font-weight:600;letter-spacing:.15px}
+.swatch{border-radius:1px;box-shadow:none}
+.leader-card,.admin-user,.admin-log,.admin-stat,.perm-category{
+ border:1px solid #343c3c;border-radius:2px;background:#151a1b;box-shadow:none
+}
+.leader-card{padding:12px 13px}
+.leader-card strong,.admin-stat strong{color:#eee9dc}
+.leader-card span{color:#9da5a1}
+.admin-dashboard,.perm-panel{background:#111617;border:1px solid #38403f;border-radius:2px;box-shadow:none}
+.admin-stat{background:#171d1e}
+.mapbar{min-height:42px;padding:10px 18px;background:#111719;border-bottom:1px solid #343b3b;color:#b6bcb6;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+#map{background-color:#101719;background-image:radial-gradient(ellipse at 50% 45%,#202c2e 0%,#101719 72%)}
+.leaflet-container{background:#111719}
+.leaflet-control-zoom{border:1px solid #505957!important;border-radius:2px!important;box-shadow:none!important}
+.leaflet-control-zoom a{background:#171e20!important;color:#e9e9e1!important;border-color:#414a48!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#171e20;color:#efefe9;border:1px solid #59605a;box-shadow:var(--shadow)}
+.auth-screen{background:#050707ed;backdrop-filter:blur(12px)}
+.auth-card{
+ background:#121718;border:1px solid #55594f;border-radius:3px;
+ box-shadow:0 25px 80px #000c;padding:28px
+}
+.auth-card h2{font-size:20px;letter-spacing:.5px;text-transform:none;color:#f0eee6}
+.auth-switch{background:#0b1011;border:1px solid #394140;border-radius:2px}
+.auth-switch button{border-radius:1px;box-shadow:none}
+.auth-switch button.active{background:#c5a36a;color:#17130d}
+.nav-overlay{background:#000b;backdrop-filter:blur(5px)}
+.nav-drawer{background:#111718;border-right:1px solid #55594f;box-shadow:15px 0 45px #0009}
+.nav-heading{color:#c5a36a;font-size:10px;letter-spacing:2px}
+.nav-drawer button{text-transform:uppercase;font-size:11px;letter-spacing:1px;border-radius:2px}
+.map-source-note{background:#111718;color:#aeb6b1;border-color:#394140;border-radius:2px}
+@media(min-width:761px){
+ aside{overflow-x:hidden}
+ .shell:not(.occupied-view) aside{box-shadow:none}
+}
+@media(max-width:760px){
+ header{height:64px;padding:0 11px;gap:8px}
+ .brand-header{gap:7px}
+ .brand-header .brand-emblem{width:31px;height:31px}
+ .brand-header .brand-title{font-size:12px;letter-spacing:1.2px}
+ .brand-header .brand-title span{font-size:9px;padding-left:7px;letter-spacing:1px}
+ .topnote{display:none}
+ #accountBtn{padding:8px 9px;font-size:11px}
+ .shell{grid-template-columns:1fr;min-height:calc(100vh - 64px)}
+ aside{padding:15px 13px;background:#101416}
+ .tabs{padding:9px 10px;gap:6px}
+ .tabs button{padding:8px 10px;font-size:11px}
+ #map{min-height:380px}
+ .nav-overlay{top:64px}
+ .auth-card{padding:22px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+
+
+/* Simplified top navigation — map views only */
+#tabsBar #editTab,#tabsBar #adminTab,#tabsBar #export,#tabsBar #import{display:none!important}
+/* Octopus.do workspace layout — editor and admin */
+.workspace-intro{display:grid;gap:4px;padding:13px 14px;margin:10px 0 15px;border:1px solid #6b5428;border-radius:12px;background:linear-gradient(120deg,#211a0d,#11100c);box-shadow:0 8px 22px #0005}
+.workspace-intro strong{font-size:14px;letter-spacing:.2px;color:#f2dfaa}
+.workspace-intro span{font-size:11px;color:#b6a47a}
+.workspace-section-heading{display:flex;align-items:center;gap:9px;margin:20px 0 11px;padding:9px 11px;border-left:3px solid #c5a15a;border-radius:0 8px 8px 0;background:linear-gradient(90deg,#c59a431b,transparent);color:#e7ce91;font-size:11px;font-weight:850;letter-spacing:1px;text-transform:uppercase}
+.workspace-section-heading:first-of-type{margin-top:14px}
+.workspace-section-heading.danger-heading{border-left-color:#b66a62;background:linear-gradient(90deg,#9b41301e,transparent);color:#e5a69a}
+#navEditor,#navAdmin{border-color:#705b31;color:#f0d99e}
+#navEditor:not(.hidden),#navAdmin:not(.hidden){display:block}
+@media(max-width:760px){.workspace-intro{padding:11px 12px}.workspace-section-heading{margin-top:17px;font-size:10px}}
+
+/* Restrained interface and map motion */
+@keyframes plFadeUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes plDrawerIn{from{opacity:.55;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes plSoftGlow{0%{stroke-width:2;stroke-opacity:1}55%{stroke-width:5;stroke-opacity:.9}100%{stroke-width:2;stroke-opacity:1}}
+@keyframes plMarkerIn{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+.nav-overlay:not(.hidden) .nav-drawer{animation:plDrawerIn .22s cubic-bezier(.2,.7,.25,1) both}
+.auth-screen:not(.hidden) .auth-card{animation:plFadeUp .24s ease-out both}
+.shell aside section:not(.hidden){animation:plFadeUp .2s ease-out both}
+.country-list .country{animation:plFadeUp .22s ease-out both}
+.country-list .country:nth-child(2){animation-delay:25ms}.country-list .country:nth-child(3){animation-delay:50ms}.country-list .country:nth-child(4){animation-delay:75ms}.country-list .country:nth-child(5){animation-delay:100ms}
+.leader-card,.admin-stat,.admin-user,.admin-log{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.leader-card:hover,.admin-stat:hover,.admin-user:hover,.admin-log:hover{transform:translateY(-2px);border-color:#5279a7;box-shadow:0 9px 22px #02081445}
+button:active{transform:scale(.975)}
+.capital-anchor{animation:plMarkerIn .28s ease-out both}
+.capital-anchor span{transition:transform .18s ease,box-shadow .18s ease}
+.capital-anchor:hover span{transform:scale(1.25);box-shadow:0 0 0 3px #a8323228,0 1px 3px #0005}
+.country-focus-pulse{transform-box:fill-box;transform-origin:center;animation:plSoftGlow .85s ease-out both}
+.leaflet-popup{animation:plFadeUp .16s ease-out both}
+.leaflet-control-zoom a{transition:background .16s ease,color .16s ease}
+@media(prefers-reduced-motion:reduce){.nav-overlay:not(.hidden) .nav-drawer,.auth-screen:not(.hidden) .auth-card,.shell aside section:not(.hidden),.country-list .country,.capital-anchor,.country-focus-pulse,.leaflet-popup{animation:none!important}.leader-card,.admin-stat,.admin-user,.admin-log,.capital-anchor span,button{transition:none!important}}
+
+/* PolitLand motion system: restrained map markers and lightweight interface feedback */
+.capital-anchor{background:transparent!important;border:0!important;pointer-events:auto!important}
+.capital-anchor span{display:block;width:5px;height:5px;border-radius:50%;background:#a93434;border:1px solid rgba(255,255,255,.96);box-shadow:0 0 0 1px rgba(111,38,38,.55);position:relative}
+.capital-anchor span:after{content:"";position:absolute;inset:-3px;border:1px solid rgba(169,52,52,.35);border-radius:50%;animation:capitalHalo 3.8s ease-out infinite}
+.capital-label{background:transparent!important;border:0!important;border-radius:0!important;color:#263746!important;font:500 10px/1.15 system-ui,-apple-system,sans-serif!important;letter-spacing:.08px;padding:0 2px!important;box-shadow:none!important;text-shadow:-1px -1px 0 rgba(255,255,255,.95),1px -1px 0 rgba(255,255,255,.95),-1px 1px 0 rgba(255,255,255,.95),1px 1px 0 rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.9)!important;white-space:nowrap}
+.capital-label:before{display:none!important}
+button,.tabs button,.nav-drawer button{transition:transform .16s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,opacity .18s ease}
+button:not(:disabled):active,.tabs button:not(:disabled):active,.nav-drawer button:not(:disabled):active{transform:translateY(1px) scale(.985)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(67,145,220,.72);outline-offset:2px}
+.country-list>* ,.admin-user,.admin-log,.leader-card,.organization-card{animation:politlandRise .28s ease both}
+#playerPanel:not(.hidden),#editor:not(.hidden),#adminPanel:not(.hidden){animation:politlandPanelIn .24s ease both}
+.tabs button.active{box-shadow:inset 0 -2px 0 rgba(111,177,235,.9)}
+.leaflet-marker-icon{transition:filter .18s ease}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{animation:politlandPopup .18s ease-out both}
+@keyframes capitalHalo{0%{transform:scale(.72);opacity:.5}75%,100%{transform:scale(1.9);opacity:0}}
+@keyframes politlandRise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes politlandPanelIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes politlandPopup{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.capital-anchor span:after{animation:none!important}button,.tabs button,.nav-drawer button,.country-list>*,.admin-user,.admin-log,.leader-card,.organization-card,#playerPanel:not(.hidden),#editor:not(.hidden),#adminPanel:not(.hidden),.leaflet-popup-content-wrapper,.leaflet-popup-tip{animation:none!important;transition:none!important}}
