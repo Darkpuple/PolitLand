@@ -472,7 +472,7 @@ const HISTORICAL_CAPITALS=[["Санкт-Петербург / Петроград"
 const historicalCapitalLayer=L.layerGroup().addTo(map);
 let capitalLabelsVisible=null;
 function syncCapitalLabels(){const visible=map.getZoom()>=4;if(capitalLabelsVisible===visible)return;capitalLabelsVisible=visible;historicalCapitalLayer.eachLayer(marker=>{if(visible)marker.openTooltip();else marker.closeTooltip()})}
-function renderHistoricalCapitals(){if(historicalCapitalLayer.getLayers().length)return;HISTORICAL_CAPITALS.forEach(([name,state,lat,lon])=>{const marker=L.marker([lat,lon],{icon:L.divIcon({className:'capital-anchor',html:'<span></span>',iconSize:[8,8],iconAnchor:[4,4]}),keyboard:true,title:'Столица: '+name,zIndexOffset:1000,interactive:true});marker.bindTooltip(name,{permanent:true,direction:'top',offset:[0,-5],className:'capital-label'});marker.bindPopup('<strong>'+name+'</strong><br>'+state+' · историческая столица 1914 года');historicalCapitalLayer.addLayer(marker)});syncCapitalLabels()}
+function renderHistoricalCapitals(){if(historicalCapitalLayer.getLayers().length)return;HISTORICAL_CAPITALS.forEach(([name,state,lat,lon])=>{const marker=L.marker([lat,lon],{icon:L.divIcon({className:'capital-anchor',html:'<span></span>',iconSize:[10,10],iconAnchor:[5,5]}),keyboard:true,title:'Столица: '+name,zIndexOffset:1000,interactive:true});marker.bindTooltip(name,{permanent:true,direction:'top',offset:[0,-5],className:'capital-label'});marker.bindPopup('<strong>'+name+'</strong><br>'+state+' · историческая столица 1914 года');historicalCapitalLayer.addLayer(marker)});syncCapitalLabels()}
 map.on('zoomend',syncCapitalLabels);
 function renderMapNow(){
  renderHistoricalCapitals();
@@ -774,4 +774,9 @@ sb.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;setT
 <style>
 /* Minimal capital dots and restrained labels */
 .capital-anchor{background:transparent!important;border:0!important}.capital-anchor span{display:block;width:8px;height:8px;border-radius:50%;background:#d93636;border:1px solid #fff;box-shadow:0 0 0 1px #8e2020,0 1px 3px #0007}.capital-label{background:rgba(255,255,255,.82)!important;border:0!important;border-radius:3px!important;color:#263746!important;font:500 11px/1.2 system-ui,-apple-system,sans-serif!important;padding:2px 4px!important;box-shadow:0 1px 3px #0003!important;text-shadow:none!important;white-space:nowrap}.capital-label:before{display:none!important}
+</style>
+
+<style>
+/* Refined, understated capital marker */
+.capital-anchor{background:transparent!important;border:0!important}.capital-anchor span{display:block;width:7px;height:7px;border-radius:50%;background:#a83232;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(83,31,31,.62),0 1px 3px rgba(0,0,0,.32)}.capital-label{background:rgba(248,246,239,.9)!important;border:1px solid rgba(75,83,91,.18)!important;border-radius:3px!important;color:#293541!important;font:500 10px/1.15 system-ui,-apple-system,sans-serif!important;letter-spacing:.05px;padding:2px 4px!important;box-shadow:0 1px 2px rgba(0,0,0,.16)!important;text-shadow:none!important;white-space:nowrap}.capital-label:before{display:none!important}
 </style>
