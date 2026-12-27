@@ -157,7 +157,6 @@ function displayCountryFeatures(){
  return displayCache;
 }
 function renderMapNow(){
- renderHistoricalCapitals();
  if(!map.getPane('capturedCountries')){map.createPane('capturedCountries');map.getPane('capturedCountries').style.zIndex='450'}
  if(!geoLayer){geoLayer=L.geoJSON(null,{renderer:map.options.renderer,style,onEachFeature:(f,l)=>{l.bindTooltip(nameOf(f),{sticky:true});l.on('click',()=>{if(baseMode)return;focusCountry(f);animateCountryFocus(l);const key=keyOf(f),edit=edits[key],safe=nameOf(f).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const flag=edit?.flag_url&&/^https?:\/\//i.test(edit.flag_url)?'<br><img src="'+edit.flag_url.replace(/["'<>]/g,'')+'" alt="Флаг" style="max-width:90px;max-height:55px">':'';L.popup({maxWidth:260}).setLatLng(l.getBounds().getCenter()).setContent('<strong>'+safe+'</strong><br>Площадь исходной геометрии: '+Math.round(turf.area(f)/1000000).toLocaleString('ru-RU')+' км²<br>Владелец: '+(edit?.owner||safe)+flag).openOn(map);if(canEdit){selected=key;$('country').value=key;$('selectedCountry').textContent='Выбрано: '+safe;$('owner').value=safe;$('color').value=edit?.color||defaultColor(f);$('flagUrl').value=edit?.flag_url||''}})}}).addTo(map)}
  if(features.length){if(geoNeedsRebuild){geoLayer.clearLayers();geoLayer.addData(displayCountryFeatures());geoNeedsRebuild=false}else geoLayer.setStyle(style);geoLoaded=true}
