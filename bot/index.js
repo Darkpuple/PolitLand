@@ -290,15 +290,55 @@ async function reply(message, content) {
 
 let cachedGuildMembers = null;
 let cachedGuildMembersAt = 0;
+let lastGuildMembersFetchAt = 0;
 let guildMembersFetchPromise = null;
-async function getGuildMembers(guild, { force = false } = {}) {
-  // For an explicit sync command, always fetch the latest Discord member data.
-  if (!force && cachedGuildMembers && Date.now() - cachedGuildMembersAt < 60000) return cachedGuildMembers;
-  if (guildMembersFetchPromise && !force) return guildMembersFetchPromise;
-  if (force) { cachedGuildMembers = null; cachedGuildMembersAt = 0; }
-  guildMembersFetchPromise = guild.members.fetch({ force: true })
-    .then(members => { cachedGuildMembers = members; cachedGuildMembersAt = Date.now(); return members; })
-    .finally(() => { guildMembersFetchPromise = null; });
+const GUILD_MEMBERS_CACHE_TTL = 5 * 60 * 1000;
+const GUILD_MEMBERS_FETCH_COOLDOWN = 30 * 1000;
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function getGuildMembers(guild) {
+  const now = Date.now();
+  // Синхронизация не должна отправлять новый Gateway-запрос при каждом !syncmap.
+  if (cachedGuildMembers && now - cachedGuildMembersAt < GUILD_MEMBERS_CACHE_TTL) {
+    return cachedGuildMembers;
+  }
+  // Все параллельные команды используют один и тот же запрос.
+  if (guildMembersFetchPromise) return guildMembersFetchPromise;
+
+  // Если Discord недавно ограничил запросы, используем имеющийся кэш.
+  if (cachedGuildMembers && now - lastGuildMembersFetchAt < GUILD_MEMBERS_FETCH_COOLDOWN) {
+    console.warn("Discord member refresh skipped: cooldown active; using cached members.");
+    return cachedGuildMembers;
+  }
+
+  guildMembersFetchPromise = (async () => {
+    lastGuildMembersFetchAt = Date.now();
+    try {
+      // Не force: true — оно принудительно обходит кэш Discord и провоцирует лишние Gateway-запросы.
+      const members = await guild.members.fetch();
+      cachedGuildMembers = members;
+      cachedGuildMembersAt = Date.now();
+      return members;
+    } catch (error) {
+      const rateLimited = /rate.?limit/i.test(String(error?.name || "") + " " + String(error?.message || ""));
+      const retryAfter = Number(error?.retryAfter);
+      if (cachedGuildMembers && rateLimited) {
+        console.warn("Discord member fetch was rate-limited; using cached members:", error?.message || error);
+        return cachedGuildMembers;
+      }
+      if (rateLimited && Number.isFinite(retryAfter) && retryAfter > 0 && retryAfter <= 15000) {
+        await sleep(retryAfter + 1000);
+        const members = await guild.members.fetch();
+        cachedGuildMembers = members;
+        cachedGuildMembersAt = Date.now();
+        return members;
+      }
+      throw error;
+    }
+  })().finally(() => {
+    guildMembersFetchPromise = null;
+  });
+
   return guildMembersFetchPromise;
 }
 async function syncLeaders(guild, members = null) {
@@ -507,7 +547,7 @@ client.on("messageCreate", async message => {
     } else if (command === "leadermap") {
       // !leadermap must reflect current Discord leaders, not only the last saved snapshot.
       const progress = await message.reply({ content: "⏳ Проверяю актуальных глав в Discord…", allowedMentions: { repliedUser: false } });
-      const members = await getGuildMembers(message.guild, { force: true });
+      const members = await getGuildMembers(message.guild);
       const syncResult = await syncLeaders(message.guild, members);
       await showLeaders(message, args.join(" "));
       const notes = [];
@@ -527,7 +567,10 @@ client.on("messageCreate", async message => {
     }
   } catch (error) {
     console.error("Command error:", error?.stack || error);
-    await reply(message, "Не удалось выполнить команду. Проверьте доступ бота к участникам сервера и подключение Supabase.");
+    const errorText = /rate.?limit/i.test(String(error?.name || "") + " " + String(error?.message || ""))
+      ? "Discord временно ограничил загрузку участников. Повторите команду через минуту."
+      : "Не удалось выполнить команду. Проверьте доступ бота к участникам сервера и подключение Supabase.";
+    await reply(message, errorText);
   }
 });
 
