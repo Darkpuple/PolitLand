@@ -34,7 +34,7 @@ const nameOf=f=>russian[rawName(f)]||rawName(f);
 const keyOf=f=>f.properties.ISO_A3||f.properties.ADM0_A3||rawName(f);
 const palette=['#D97757','#4F8FBA','#8B72B8','#4C9A83','#C59A45','#B66B91','#6C88C5','#9A9655','#5D9C9C','#BA7853','#7D83B5','#8C9B65','#B46F6F','#5687A0','#A17CB8','#719B72','#C18C4D','#6F8EB8','#A66E8B','#6B9B91','#9C895E','#8172A6','#B07862','#648C9E'];
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function defaultColor(f){const p=f?.properties||{},sovereign=p.SUBJECTO||p.PARTOF||keyOf(f);return palette[hash(String(sovereign))%palette.length]}
+function defaultColor(f){const p=f?.properties||{},raw=p.SUBJECTO||p.PARTOF||keyOf(f),aliases={'United Kingdom':'British Empire','United Kingdom of Great Britain and Ireland':'British Empire','British Empire':'British Empire','Russia':'Russian Empire','Russian Empire':'Russian Empire'},sovereign=aliases[String(raw)]||String(raw);return palette[hash(sovereign)%palette.length]}
 const normalizeCountryLabel=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('ru').replace(/[’']/g,'').replace(/[ё]/g,'е').replace(/[–—]/g,'-').replace(/\s+/g,' ').trim();
 let leaderCountryIndex=new Set();
 function addLeaderAlias(value){const normalized=normalizeCountryLabel(value);if(normalized)leaderCountryIndex.add(normalized)}
